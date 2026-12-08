@@ -498,6 +498,7 @@ html[data-theme=dark] .chg.y{color:#f5c518}
 .napb .pbwrap{min-width:0;width:130px}
 @media (max-width:640px){.napb{display:none}}
 .nonext{color:#c62828;font-weight:700;font-size:13px}
+.buybar{border-left-color:#d97706;background:color-mix(in srgb,#d97706 9%,transparent);cursor:default;flex-wrap:wrap}.buybar .bbico{color:#b45309;display:grid}.buybar .bbacts{margin-left:auto;display:flex;gap:10px;align-items:center}.buybar .bbacts .primary{min-height:40px}
 .photobar{display:flex;align-items:center;gap:12px;width:100%;padding:12px 20px;border:0;border-top:1px solid var(--line);border-left:4px solid #7d4fd0;background:color-mix(in srgb,#7d4fd0 9%,transparent);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .photobar .ico{width:22px;height:22px;color:#7d4fd0;flex:0 0 auto}
 .photobar span{display:grid}
@@ -2194,6 +2195,9 @@ function arbInfo(c){
   return {dl, left, dleft, open, status, lbl, cls, issues, a};
 }
 const fmtDl = ms => new Date(ms).toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"});
+/* Nudge: days since anyone added a car that was bought with an ARB window */
+const NO_PURCHASE_DAYS = 2;
+function noPurchaseDays(){ const bought = [...cars.values()].filter(c => c.arb && c.arb.source && c.arb.source !== "Trade-in / no ARB").map(c => c.createdAt || 0); if (!cars.size) return 0; const last = Math.max(0, ...bought, 0) || Math.max(0, ...[...cars.values()].map(c => c.createdAt || 0)); return last ? Math.floor((Date.now() - last) / 864e5) : 0; }
 const isInternalPlace = n => /\b(drive|driving|home|fuel|gas)\b/i.test(String(n || ""));
 const PRESET_PLACES = ["Concord Auto Experts", "Contra Costa Auto Service", "Consecos Auto Body", "Fuel", "Alex drive home"];
 const allPlaces = () => { const seen = new Set(places.map(p => p.name.toLowerCase())); return [...PRESET_PLACES.filter(n => !seen.has(n.toLowerCase())).map(name => ({name})), ...places]; };
@@ -2781,7 +2785,9 @@ function renderAlerts(all){
       <div class="alacts">${top && top.arb ? `<button type="button" class="secondary" data-arbstatus="closed" data-arbvin="${esc(c.vin)}">No claim</button>` : stale ? `<button type="button" class="secondary" data-nochange="${esc(c.vin)}" title="Log that you checked and nothing changed">Checked, no change</button>` : ""}<button type="button" class="primary" data-goto="${esc(top ? top.go : "nextAction")}" data-vin="${esc(c.vin)}">${top ? ({arbLine: "Go to ARB", offsiteBanner: "Go to location", programPanel: "Go to storage/customs", logUpdate: "Post update", monitorPanel: "Go to smog", carTasks: "Go to issues", safetyNeeds: "Go to repairs"})[top.go] || "Go to next action" : "Open car"}</button></div>
     </div></details>`; };
   const photoN = all.filter(c => !c.archived && isRecon(c) && c.stage === "photos").length;
-  $("alertList").innerHTML = (photoN ? `<button type="button" class="photobar" data-photos="1">${ico("cam")}<span><b>${plural(photoN, "car")} ready for photos</b><small>Take them ASAP so they can go live</small></span><span class="photogo">Show ›</span></button>` : "") + need.map(row).join("") + (ok.length ? `<details class="okgroup"${need.length ? "" : " open"}><summary>On track · ${ok.length}</summary>${ok.map(row).join("")}</details>` : "");
+  const buyGap = noPurchaseDays(), buyHid = (() => { try { return localStorage.getItem("er.buyNudge") === dayKey(Date.now()); } catch { return false; } })();
+  const buyBar = buyGap >= NO_PURCHASE_DAYS && !buyHid ? `<div class="photobar buybar"><span class="bbico">${ico("truck")}</span><span><b>No new car added in ${buyGap} days</b><small>Bought anything? Add it now so the ARB clock starts on time.</small></span><span class="bbacts"><button type="button" class="primary small" data-open="vehicleDialog" data-buyadd>Add vehicle</button><button type="button" class="linkbtn" data-buyhide>Nothing new</button></span></div>` : "";
+  $("alertList").innerHTML = buyBar + (photoN ? `<button type="button" class="photobar" data-photos="1">${ico("cam")}<span><b>${plural(photoN, "car")} ready for photos</b><small>Take them ASAP so they can go live</small></span><span class="photogo">Show ›</span></button>` : "") + need.map(row).join("") + (ok.length ? `<details class="okgroup"${need.length ? "" : " open"}><summary>On track · ${ok.length}</summary>${ok.map(row).join("")}</details>` : "");
   if (!valTried && sample && db && live && all.some(c => !c.archived && c.stage !== "sold" && c.make && (!carValue(c) || (valueSrc(c) === "est" && c.marketValue.src === "ai")))) { valTried = true; setTimeout(() => runValues(false), 800); }
   if (!paintTried && sample && db && live && all.some(c => !c.archived && c.make && c.extColor && !c.paint)) { paintTried = true; setTimeout(runPaint, 2500); }
   if (!scanTried && sample && db && live && (!aiScan || Date.now() - aiScan.ts > 3 * 36e5)) { scanTried = true; setTimeout(() => runScan(true), 1500); }
@@ -4567,6 +4573,7 @@ document.addEventListener("click", e => {
   if (t.closest("#locEditBtn")) { locEdit = !locEdit; renderLocations(); return; }
   const lsv = t.closest("[data-locsave]"); if (lsv) { saveLocEdit(lsv.dataset.locsave); return; }
   const quc = t.closest("[data-qucar]"); if (quc) { quOpen(quc.dataset.qucar, $("quickUpIn").value.trim()); return; }
+  if (t.closest("[data-buyhide]")) { try { localStorage.setItem("er.buyNudge", dayKey(Date.now())); } catch {} renderInventory(); return; }
   if (t.closest("[data-photos]")) { if (view !== "vehicles") navigate("vehicles"); $("filter").value = "photos"; renderInventory(); const r = $("results"); if (r) r.scrollIntoView({behavior: "smooth", block: "start"}); return; }
   if (t.closest("#aiScanBtn")) { runValues(false).then(() => runScan(false)); return; }
   if (t.closest("#editValue")) { const c = cars.get(openVin); if (!c) return; const b = $("vehicleValue"); b.innerHTML = `<span class="valedit"><input id="valueIn" type="number" inputmode="numeric" min="0" step="500" placeholder="e.g. 42000" value="${carValue(c) || ""}"><button type="button" class="secondary small" id="valueSave">Save</button></span>`; $("valueIn").focus(); return; }
