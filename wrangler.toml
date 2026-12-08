@@ -2,6 +2,12 @@ name = "elite-recon"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
 
+[vars]
+# Most accurate model for reading sheets, VINs and updates; strongest for ARB checks
+MODEL_DEFAULT = "claude-opus-5-5"
+MODEL_COMPLEX = "claude-opus-5-5"
+MODEL_QUICK = "claude-haiku-5-5"
+
 [build]
 command = "node build.mjs"
 

@@ -239,7 +239,10 @@
         <div class="field"><label for="erAPw">Temporary password</label><input id="erAPw" required minlength="8"></div>
         <div class="field" id="erALegWrap" hidden><label for="erALeg">Same person on the old board</label><select id="erALeg"></select></div>
         <button type="submit">Add person</button></form>
-      <div class="note">Send them the link, their email and the temporary password. They can change it in Settings.</div></section>`);
+      <div class="note">Send them the link, their email and the temporary password. They can change it in Settings.</div>
+      <div class="settingrow" id="erImpRow" style="margin-top:8px"><div><h3>Bring over the old board</h3><p id="erImpTxt">Pick the elite-recon-import file. Copies every car, photo, task and history entry.</p></div>
+        <label class="secondary erImpBtn" style="cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line,#e2e6eb);border-radius:9px;font-weight:600">Import file<input type="file" id="erImpFile" accept=".json,application/json" hidden></label></div></section>`);
+    document.getElementById("erImpFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) runImport(f); };
     document.getElementById("erAdd").onsubmit = async e => {
       e.preventDefault(); const f = e.target;
       try {
@@ -249,6 +252,22 @@
       } catch (er) { toast(er.message); }
     };
     drawTeam();
+  }
+  async function runImport(file){
+    const t = document.getElementById("erImpTxt"), say = m => { if (t) t.textContent = m; };
+    let data;
+    try { say("Reading the file…"); data = JSON.parse(await file.text()); } catch { say("That file couldn't be read. Pick the elite-recon-import file I sent."); return; }
+    if (!data || data.format !== "elite-recon-export" || !Array.isArray(data.docs)) { say("That isn't the import file. Pick elite-recon-import.json."); return; }
+    try {
+      const docs = data.docs, assets = data.assets || [];
+      for (let i = 0; i < docs.length; i += 40) {
+        say(`Copying records ${Math.min(i + 40, docs.length)} of ${docs.length}…`);
+        await post("/api/admin/import", {docs: docs.slice(i, i + 40), ...(i === 0 && data.linkMe ? {linkMe: data.linkMe} : {})});
+      }
+      for (let i = 0; i < assets.length; i++) { say(`Copying photos ${i + 1} of ${assets.length}…`); await post("/api/admin/import", {assets: [assets[i]]}); }
+      say(`Done ✓ ${docs.length} records and ${assets.length} photos copied. Reloading…`);
+      setTimeout(() => location.reload(), 1500);
+    } catch (e) { say("Stopped: " + (e.message || "import failed") + ". Tap Import file to try again. Nothing is doubled."); }
   }
   async function drawTeam(){
     const box = document.getElementById("erTeamList"); if (!box) return;
