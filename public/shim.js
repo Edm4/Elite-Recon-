@@ -65,7 +65,25 @@
     clearTimeout(flushT); flushT = setTimeout(() => { const ps = [...pending]; pending.clear(); for (const s of subs) if (ps.some(p => touches(s, p))) s.refresh(); }, 80);
   }
   const refreshAll = () => { for (const s of subs) s.refresh(); };
-  async function write(ops){ await post("/api/write", {ops}); changed(ops.map(o => o.path)); }
+  /* Writes made in the same moment (a change + its history entry) go to the server together and save all-or-nothing. */
+  let wq = [], wt = null;
+  function write(ops){
+    return new Promise((ok, bad) => {
+      wq.push({ops, ok, bad});
+      if (!wt) wt = Promise.resolve().then(() => new Promise(r => setTimeout(r, 0))).then(async () => {
+        const batch = wq; wq = []; wt = null;
+        const all = batch.flatMap(x => x.ops);
+        const send = async list => { await post("/api/write", {ops: list}); changed(list.map(o => o.path)); };
+        try {
+          if (all.length <= 50) { await send(all); batch.forEach(x => x.ok()); }
+          else for (const x of batch) { try { await send(x.ops); x.ok(); } catch (e) { x.bad(e); } }
+        } catch (e) {
+          if (batch.length === 1) { batch[0].bad(e); return; }
+          for (const x of batch) { try { await send(x.ops); x.ok(); } catch (e2) { x.bad(e2); } }   /* one bad op must not sink the others */
+        }
+      });
+    });
+  }
 
   /* live connection: a WebSocket tells every open board what changed; polling covers any gap */
   const live = {

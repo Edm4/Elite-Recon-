@@ -962,6 +962,13 @@ html[data-theme=dark] .toastundo{color:#2149c4}
 .gsrow{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:9px;background:none;text-align:left;color:var(--ink)}
 .gsrow:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}.gsrow .prname{min-width:0}.gsrow small{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:11px}
 .gsnone{padding:12px;color:var(--muted);font-size:13px}
+.rbrief{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}.rbhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}.rbhead h2{margin:0;font-size:18px}.rbhead .sub{margin:2px 0 0}.rbhead button{display:inline-flex;gap:6px;align-items:center;min-height:40px}
+.rbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}.rbsec{border:1px solid var(--line);border-radius:10px;padding:10px 12px;border-left:4px solid var(--line)}.rbsec.bad{border-left-color:var(--red)}.rbsec.warn{border-left-color:#d97706}.rbsec.good{border-left-color:var(--green)}
+.rbsec h3{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}.rbsec h3 span{color:var(--muted);font-weight:600}.rbsec ul{margin:0;padding-left:16px;display:grid;gap:4px;font-size:13.5px}.rbsec li .linkbtn{display:inline;text-align:left;padding:0;min-height:0;font:inherit;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);background:none;border:0}
+.gsai{border-top:1px solid var(--line);border-radius:0 0 9px 9px}.gsaiico{display:grid;place-items:center;color:var(--accent)}
+.notebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.notebox input{flex:1 1 220px;min-width:0;min-height:44px}.notebox select{flex:0 1 220px;min-width:0;min-height:44px}.notebox button{min-height:44px;padding:0 18px}
+.carnote{padding:12px 20px 4px}.noteblock{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.arbwhy{flex-basis:100%;margin-top:6px;font-size:13px}.arbwhy summary{cursor:pointer;color:var(--accent);font-weight:600;list-style-position:inside}.arbwhy ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}.arbwhy li{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:baseline}.arbwhy li span{color:var(--muted)}.arbwhy li b{font-weight:700}.arbwhy li.arbuse b{color:var(--ink)}.arbflag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:#fff3d6;color:#7a4c00;font-size:12px;font-weight:700}html[data-theme=dark] .arbflag{background:#4a3a14;color:#ffd98a}.arbchk{margin:6px 0 0;padding:6px 9px;border-radius:8px;background:#fff7e6;color:#6b4300}html[data-theme=dark] .arbchk{background:#3a2f17;color:#ffdca0}
 .gsbtn{display:none}
 @media(max-width:700px){.gsearch{display:none}.gsbtn{display:inline-flex;padding:9px 10px}
   body.gsopen .gsearch{display:flex;position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);max-width:none;z-index:30;background:var(--white);box-shadow:0 10px 30px rgba(16,24,40,.2)}
@@ -1100,7 +1107,7 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
        </svg></button>
       <div class="eyebrow">Elite Management System</div><b class="mobiletitle">ELITE</b>
      </div>
-     <div class="gsearch" id="gsearchWrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="gsearch" type="search" placeholder="Find a car: stock, VIN, model…" autocomplete="off" aria-label="Find a car"><div class="gsres" id="gsres" hidden></div></div><div class="topright"><button type="button" class="secondary gsbtn" id="gsbtn" aria-label="Find a car"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><span class="connection"><span class="dot" id="dot"></span><span id="connection">Connecting…</span></span><button type="button" id="themeToggle" class="secondary themebtn" aria-label="Toggle light or dark mode" title="Toggle light or dark mode"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+     <div class="gsearch" id="gsearchWrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="gsearch" type="search" placeholder="Find a car, or type a job: 8526, VIN, fix BMW 540…" autocomplete="off" aria-label="Find a car or add a task"><div class="gsres" id="gsres" hidden></div></div><div class="topright"><button type="button" class="secondary gsbtn" id="gsbtn" aria-label="Find a car"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><span class="connection"><span class="dot" id="dot"></span><span id="connection">Connecting…</span></span><button type="button" id="themeToggle" class="secondary themebtn" aria-label="Toggle light or dark mode" title="Toggle light or dark mode"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="4" />
         <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
        </svg></button><button type="button" id="addTop" class="primary" data-open="vehicleDialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -1255,6 +1262,7 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
          <div class="panelhead">
           <h2>History</h2><span class="loghead"><span class="sub" id="logCount">Newest first · 3 entries</span><button type="button" id="logToggle" class="secondary logtoggle" hidden>Show all</button></span>
          </div>
+         <div class="notebox carnote"><input id="carNoteIn" type="text" autocomplete="off" maxlength="2000" placeholder="Add a note to this car…" aria-label="Add a note to this car"><button type="button" id="carNoteGo" class="primary">Post</button></div>
          <div class="timeline" id="logList">
           <div class="event" id="logEntry1">
            <div class="eventicon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -2155,6 +2163,22 @@ function arbCalc(a){
   return {dl, why};
 }
 function arbDeadlineFor(a){ const x = arbCalc(a); return x ? x.dl : null; }
+/* Plain-words breakdown of how the ARB date was figured, plus anything to double-check */
+function arbExplainHtml(c){
+  const a = arbWithReceived(c); if (!a || !a.source || a.source === "Trade-in / no ARB") return "";
+  const fd = k => fmtDl(new Date(k + "T12:00:00").getTime()), rows = [], flags = [];
+  const w = arbWindowDays(a.source, a.lane, a.ext);
+  if (a.saleDate) { const d = new Date(a.saleDate + "T23:59:59"); d.setDate(d.getDate() + w - 1); rows.push(`<li><span>Bought</span><b>${esc(fd(a.saleDate))}${a.saleAt ? ", " + esc(new Date(a.saleAt).toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"})) : ""}</b></li>`, `<li><span>Auction</span><b>${esc(a.source)} · ${a.lane === "inlane" ? "in-lane" : "online"}</b></li>`, `<li><span>Auction window</span><b>${w === 1 ? "sale day only" : w + " days"}${Number(a.ext) ? ` (incl. ${Number(a.ext)}-day extension you set)` : ""} → ${esc(fmtDl(d.getTime()))}</b></li>`); }
+  else flags.push("Purchase date missing. Set it so the countdown is right.");
+  if (a.received) { const r = new Date(a.received + "T23:59:59"); r.setDate(r.getDate() + ARB_RECEIVED_DAYS); rows.push(`<li><span>Received</span><b>${esc(fd(a.received))} → ${ARB_RECEIVED_DAYS}-day rule ${esc(fmtDl(r.getTime()))}</b></li>`); }
+  else if (inTransit(c)) rows.push(`<li><span>Received</span><b>Not yet. Deadline moves up to ${ARB_RECEIVED_DAYS} days after it arrives.</b></li>`);
+  const x = arbCalc(a);
+  if (x) rows.push(`<li class="arbuse"><span>Deadline used</span><b>${esc(fmtDl(x.dl))}, end of day · ${esc(x.why === "your date" ? "date typed in by hand" : x.why === `${ARB_RECEIVED_DAYS} days after received` ? "sooner of the two: received rule" : "sooner of the two: auction window")}</b></li>`);
+  if (a.deadline) flags.push("Deadline was typed in by hand. Clear it to go back to the automatic date.");
+  if ((a.readyLog || (c.purchase && c.purchase.ready)) && a.source === "Manheim") flags.push("Ready Logistics is on the purchase sheet. Manheim may give 2 extra days (Ready+2). Not counted here: verify with Manheim before relying on it.");
+  if (a.verify) flags.push("Deadline not confirmed yet.");
+  return `<details class="arbwhy"><summary>How this date was figured${flags.length ? ` <span class="arbflag">${plural(flags.length, "thing")} to check</span>` : ""}</summary><ul>${rows.join("")}</ul>${flags.map(f => `<p class="arbchk">⚠ ${esc(f)}</p>`).join("")}</details>`;
+}
 const arbWithReceived = c => c && c.arb ? {...c.arb, received: "received" in c.arb ? (c.arb.received || "") : (c.createdAt ? dayKey(c.createdAt) : "")} : null;
 const inTransit = c => !!(c && c.arb && "received" in c.arb && !c.arb.received && c.arb.source && c.arb.source !== "Trade-in / no ARB");
 const arbLeft = dl => { const l = Math.max(0, dl - Date.now()), d = Math.floor(l / 864e5), h = Math.floor(l % 864e5 / 36e5), m = Math.floor(l % 36e5 / 6e4); return l <= 0 ? "0h" : d ? `${d}d ${h}h ${m}m` : `${h}h ${m}m`; };
@@ -2170,10 +2194,12 @@ function arbInfo(c){
   return {dl, left, dleft, open, status, lbl, cls, issues, a};
 }
 const fmtDl = ms => new Date(ms).toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"});
+const isInternalPlace = n => /\b(drive|driving|home|fuel|gas)\b/i.test(String(n || ""));
 const PRESET_PLACES = ["Concord Auto Experts", "Contra Costa Auto Service", "Consecos Auto Body", "Fuel", "Alex drive home"];
 const allPlaces = () => { const seen = new Set(places.map(p => p.name.toLowerCase())); return [...PRESET_PLACES.filter(n => !seen.has(n.toLowerCase())).map(name => ({name})), ...places]; };
 const NEXT = {intake:"safety", safety:"mech", oilleak:"mech", mech:"smog", parts:"mech", smog:"detail", safesmog:"detail", body:"detail", detail:"photos", photos:"ready", ready:"sold"};
 const ICONS = {
+  plus:'<path d="M12 5v14M5 12h14"/>',
   gear: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   wrench:'<path d="M14 6a5 5 0 0 0-6 6L3 17l4 4 5-5a5 5 0 0 0 6-6l-4 2-2-2 2-4z"/>',
   pin:'<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -2203,7 +2229,9 @@ const days = ms => ms ? Math.max(0, Math.floor((Date.now() - ms) / 864e5)) : 0;
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const carTitle = c => [c.year, c.make, c.model].filter(Boolean).join(" ") || "Unknown vehicle";
 const photoUrl = id => "/_blob/" + encodeURIComponent(id);
-const pill = k => { const s = stageOf(k); return `<span class="pill ${s.p}"><i class="sd" style="--sd:${s.c}"></i>${esc(s.l)}</span>`; };
+const MISSING_IMG = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><rect width="120" height="90" fill="#eef1f4"/><g fill="none" stroke="#9aa6b5" stroke-width="3" stroke-linejoin="round"><path d="M40 34h8l5-7h14l5 7h8v28H40z"/><circle cx="60" cy="48" r="8"/></g></svg>');
+document.addEventListener("error", e => { const t = e.target; if (t && t.tagName === "IMG" && !t.dataset.missing && /\/_blob\//.test(t.getAttribute("src") || "")) { t.dataset.missing = "1"; t.src = MISSING_IMG; t.title = "Photo not available on this board"; } }, true);
+const pill = k => { const s = stageOf(k); return `<span class="pill ${s.p}" title="Stage: ${esc(s.l)}"><i class="sd" style="--sd:${s.c}"></i>${esc(s.l)}</span>`; };
 const cap = s => { s = String(s ?? ""); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
 const consignTag = c => c && c.consignment ? `<span class="consign">Consignment</span>` : "";
 const stockTag = (c, big) => (c.stock ? `<span class="stk${big ? " big" : ""}"><small>STK</small>${esc(c.stock)}</span>` : `<span class="stk none${big ? " big" : ""}">${big ? "+ Add stock #" : "No stock #"}</span>`) + consignTag(c);
@@ -2333,20 +2361,34 @@ function writeErr(e){
   return "Couldn't save. Check your connection and try again.";
 }
 async function touch(vin, patch){ if ("next" in patch && patch.nextAuto !== true) patch = {...patch, nextAuto: false}; if ("next" in patch && patch.next && !("nextNone" in patch)) patch = {...patch, nextNone: false}; await db.doc(`cars/${vin}`).update({...patch, updatedAt: Date.now(), updatedBy: ME()}); }
+/* History is saved with the change. If the connection drops, it waits on this phone and saves itself once back online. */
+const LOGQ = {key: "er.logQueue", read(){ try { return JSON.parse(localStorage.getItem(this.key) || "[]"); } catch { return []; } }, write(q){ try { q.length ? localStorage.setItem(this.key, JSON.stringify(q.slice(-200))) : localStorage.removeItem(this.key); } catch {} }};
+async function writeLogPair(vin, id, data, act){ await Promise.all([db.doc(`cars/${vin}/log/${id}`).set(data), db.doc(`activity/${vin}_${id}`).set(act)]); }
 async function addLog(vin, entry, carData, id){
-  const ref = id ? db.doc(`cars/${vin}/log/${id}`) : db.collection(`cars/${vin}/log`).doc();
+  id = id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
   const data = {ts: Date.now(), by: ME(), ...entry};
   for (const k of Object.keys(data)) if (typeof data[k] === "string") data[k] = data[k].slice(0, 4000);
-  await ref.set(data);
-  const c = carData || cars.get(vin) || {};
-  try { await db.doc(`activity/${vin}_${ref.id}`).set({...data, vin, car: carTitle(c), stock: c.stock || ""}); } catch {}
+  const c = carData || cars.get(vin) || {}, act = {...data, vin, car: carTitle(c), stock: c.stock || ""};
+  try { await writeLogPair(vin, id, data, act); }
+  catch { const q = LOGQ.read(); q.push({vin, id, data, act}); LOGQ.write(q); }
 }
+let logQBusy = false;
+async function flushLogQueue(){ if (logQBusy || !db) return; const q = LOGQ.read(); if (!q.length) return; logQBusy = true; const left = [];
+  for (const x of q) { try { await writeLogPair(x.vin, x.id, x.data, x.act); } catch { left.push(x); } }
+  LOGQ.write(left); logQBusy = false; }
+addEventListener("online", () => setTimeout(flushLogQueue, 1500));
+setInterval(flushLogQueue, 60000);
+/* Latest saved copy of a car, so two people editing at once don't overwrite each other */
+async function freshCar(vin){ try { const d = await db.doc(`cars/${vin}`).get(); if (d && d.exists) return {vin, ...d.data()}; } catch {} return cars.get(vin); }
 
 /* ================= navigation ================= */
 const SCREEN = {dashboard:"inventory", vehicles:"inventory", archive:"inventory", locations:"locations", tasks:"tasks", activity:"activity", settings:"settings", reports:"reports"};
 function show(v){ document.querySelectorAll("[data-view]").forEach(el => el.hidden = el.dataset.view !== v); }
 function stopLog(){ if (logUnsub) { logUnsub(); logUnsub = null; } logs = []; }
+const viewSearch = {};
 function navigate(v, fromHash){
+  if ($("search") && (view === "vehicles" || view === "archive" || view === "dashboard")) viewSearch[view] = $("search").value;
+  if ($("search") && (v === "vehicles" || v === "archive" || v === "dashboard") && v !== view) $("search").value = viewSearch[v] || "";
   view = v; openVin = null; stopLog();
   show(SCREEN[v] || "inventory");
   document.querySelectorAll("[data-screen]").forEach(el => el.classList.toggle("active", el.dataset.screen === v));
@@ -2355,6 +2397,7 @@ function navigate(v, fromHash){
     $("inventoryTitle").textContent = {dashboard:"Dashboard", vehicles:"Cars", archive:"Archive"}[v];
     $("inventorySubtitle").textContent = v === "archive" ? "Sold or finished cars. History stays available." : v === "vehicles" ? "Every car, where it is and what's next." : "What needs you right now.";
     $("inventoryPanelTitle").textContent = v === "archive" ? "Archived cars" : "All cars";
+    $("search").placeholder = v === "archive" ? "Search archived cars: stock, VIN, model…" : "Search cars: stock, VIN, model…";
     $("stats").hidden = v !== "dashboard";
     if ($("invPanel")) $("invPanel").hidden = v === "dashboard";
     if ($("todayQuick")) $("todayQuick").hidden = v !== "dashboard";
@@ -2598,8 +2641,8 @@ function locChip(c, phone, always){
   let txt = "", cls = always ? "a" : phone ? "m" : "d";
   if (inTransit(c)) { txt = "In transport"; cls += " lt"; }
   else if (isOff(c)) { txt = (phone ? "" : "Off-site · ") + shortPlace(c.offsite.place, true); cls += " lo"; }
-  else if (c.location) txt = shortPlace(c.location);
-  return txt ? `<span class="locchip ${cls}" title="${esc(inTransit(c) ? c.location || "In transport" : isOff(c) ? c.offsite.place : c.location)}">${ico("pin")}${esc(txt)}</span>` : "";
+  else if (c.location) txt = (phone ? "" : "At ") + shortPlace(c.location);
+  return txt ? `<span class="locchip ${cls}" title="Where it is: ${esc(inTransit(c) ? c.location || "In transport" : isOff(c) ? c.offsite.place : c.location)}">${ico("pin")}${esc(txt)}</span>` : "";
 }
 const reconDone = c => !!c && !c.next && (!!c.nextNone || c.stage === "ready");
 /* % done: the number is colored by progress, the "% done" stays gray */
@@ -2871,7 +2914,7 @@ function renderDetail(){
   arbEl.innerHTML = !c.arb || !c.arb.source ? `<span><b>ARB</b> not set</span><button type="button" class="linkbtn" data-arbedit>Set ARB window</button>`
     : c.arb.source === "Trade-in / no ARB" ? `<span><b>ARB</b> Trade-in · no arbitration</span><button type="button" class="linkbtn" data-arbedit>Edit</button>`
     : `<span><b>${esc(ai ? ai.lbl : "ARB")}</b>${c.arb.verify ? ` · <b class="vfy">Verify deadline</b>` : ""} · ${esc(c.arb.source)}${c.arb.lane === "inlane" ? " in-lane" : ""} · ${c.arb.verify ? "estimated close" : "closes"} ${esc(ai ? fmtDl(ai.dl) : "?")}${c.arb.verify ? " (not confirmed)" : ""}${ai && ai.issues && ai.open ? ` · ${plural(ai.issues, "issue")} found` : ""}${ai && ai.open ? `<span class="arbclock"><b data-arbdl="${ai.dl}">${arbLeft(ai.dl)}</b> left · clock started ${esc(c.arb.saleAt ? fmtDl(c.arb.saleAt) + ", " + new Date(c.arb.saleAt).toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}) : c.arb.saleDate ? fmtDl(new Date(c.arb.saleDate + "T12:00:00").getTime()) + " (day 1)" : "?")}</span>` : ""}</span>
-       <span class="arbbtns">${ai && ai.status === "open" ? `<button type="button" class="linkbtn" data-arbstatus="filed">Claim filed</button><button type="button" class="linkbtn" data-arbstatus="closed">No claim</button>` : `<button type="button" class="linkbtn" data-arbstatus="open">Reopen</button>`}<button type="button" class="linkbtn" data-arbedit>Edit</button></span>` + arbPurchaseHtml(c) + arbAiHtml(c);
+       <span class="arbbtns">${ai && ai.status === "open" ? `<button type="button" class="linkbtn" data-arbstatus="filed">Claim filed</button><button type="button" class="linkbtn" data-arbstatus="closed">No claim</button>` : `<button type="button" class="linkbtn" data-arbstatus="open">Reopen</button>`}<button type="button" class="linkbtn" data-arbedit>Edit</button></span>` + arbExplainHtml(c) + arbPurchaseHtml(c) + arbAiHtml(c);
   const rc = isRecon(c);
   const arbSet = !!(c.arb && c.arb.source);
   document.querySelector(".stagebar").hidden = !rc; $("progRow").hidden = !rc; $("arbLine").hidden = !rc || !arbSet;
@@ -2880,6 +2923,7 @@ function renderDetail(){
   flashIfChanged(c);
   const al = staleAlert(c); $("staleLine").hidden = !al;
   if (al) $("staleText").textContent = al.msg;
+  if ($("carNoteIn") && $("carNoteIn").dataset.vin !== c.vin) { $("carNoteIn").dataset.vin = c.vin; $("carNoteIn").value = DRAFT.get("car." + c.vin); }
   const cov = (c.photos || [])[0];
   $("heroCover").innerHTML = cov ? `<button type="button" data-photo="0" aria-label="Open cover photo"><img src="${photoUrl(cov.id)}" alt=""></button>` : "";
   renderMonitors(c); renderPhotos(c); renderSafety(c); renderTodoRepairs(c);
@@ -3226,7 +3270,19 @@ function watchFor(c){
 }
 async function loadReportHistory(){
   if (!db || repLoading) return; repLoading = true;
-  try { const s = await db.collection("activity").orderBy("ts", "desc").limit(1000).get(); repActs = s.docs.map(d => ({id: d.id, ...d.data()})); }
+  try {
+    const RANGES = {"7": 7, "30": 30, "90": 90, all: 3650, custom: repCustom}, cutoff = Date.now() - (RANGES[repRange] || 30) * 864e5 - 30 * 864e5;
+    const out = []; let before = null;
+    for (let page = 0; page < 10; page++) {
+      let q = db.collection("activity");
+      if (before != null) { try { q = q.where("ts", "<", before); } catch { break; } }
+      let docs; try { docs = (await q.orderBy("ts", "desc").limit(1000).get()).docs.map(d => ({id: d.id, ...d.data()})); } catch (e) { if (page === 0) throw e; break; }
+      out.push(...docs);
+      if (docs.length < 1000) break;
+      before = docs[docs.length - 1].ts; if (!before || before < cutoff) break;
+    }
+    repActs = out;
+  }
   catch { repActs = activity.slice(); }   /* never retry in a loop: on failure use what's already loaded */
   repLoading = false; if (view === "reports" && !openVin) renderReports();
 }
@@ -3313,10 +3369,10 @@ function renderReportsRaw(){
     if (/^Sent off-site to /.test(t)) { const m = /Expected back (\d{4}-\d{2}-\d{2})/.exec(a.text || ""); lastSent[a.vin] = {ts: a.ts, exp: m ? m[1] : ""}; continue; }
     const m = /^Back from (.+?) \((\d+) days? away\)/.exec(t);
     if (m) { const sent = lastSent[a.vin], d = sent && sent.ts ? Math.max(0, (a.ts - sent.ts) / 864e5) : Number(m[2]); const exp = sent && sent.exp ? new Date(sent.exp + "T23:59:59").getTime() : 0;
-      trips.push({key: m[1].toLowerCase(), name: m[1], d, end: a.ts || 0, onTime: exp ? (a.ts || 0) <= exp : null}); delete lastSent[a.vin]; }
+      if (!isInternalPlace(m[1])) trips.push({key: m[1].toLowerCase(), name: m[1], d, end: a.ts || 0, onTime: exp ? (a.ts || 0) <= exp : null}); delete lastSent[a.vin]; }
   }
   const tripsR = trips.filter(t => inRange(t.end) && (!AVG_CAP || t.d <= AVG_CAP));
-  const nowAt = {}; for (const c of inRec) if (isOff(c)) (nowAt[c.offsite.place.toLowerCase()] = nowAt[c.offsite.place.toLowerCase()] || {name: c.offsite.place, ds: []}).ds.push((now - (c.offsite.since || now)) / 864e5);
+  const nowAt = {}; for (const c of inRec) if (isOff(c) && !isInternalPlace(c.offsite.place)) (nowAt[c.offsite.place.toLowerCase()] = nowAt[c.offsite.place.toLowerCase()] || {name: c.offsite.place, ds: []}).ds.push((now - (c.offsite.since || now)) / 864e5);
   const shopKeys = [...new Set([...tripsR.map(t => t.key), ...Object.keys(nowAt)])];
   const half = from + (now - from) / 2;
   const shopRows = shopKeys.map(k => { const l = tripsR.filter(t => t.key === k), a1 = l.filter(t => t.end < half), a2 = l.filter(t => t.end >= half), av = x => x.length ? x.reduce((s, t) => s + t.d, 0) / x.length : null;
@@ -3480,9 +3536,10 @@ function renderReportsRaw(){
   const insTop = ins.slice(0, 6), insMore = ins.slice(6);
   const arb0 = arbs[0];
   $("reportsBody").innerHTML = `<div class="reports3">
-    <div class="rtop"><div class="rrange" role="group" aria-label="Time frame">${[["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All time"], ["custom", repRange === "custom" ? `Last ${repCustom}d` : "Custom"]].map(([k, l]) => `<button type="button" class="qp small${repRange === k ? " on" : ""}" data-rrange="${k}">${l}</button>`).join("")}</div><button type="button" class="secondary radjust${repEdit ? " on" : ""}" data-repedit>${ico("gear")}${repEdit ? "Done" : "Adjust"}</button><button type="button" class="secondary radjust briefbtn" data-brief title="Daily briefing">${ico("doc")}<span>Briefing</span></button></div>
+    <div class="rtop"><div class="rrange" role="group" aria-label="Time frame">${[["7", "7 days"], ["30", "30 days"], ["90", "90 days"], ["all", "All time"], ["custom", repRange === "custom" ? `Last ${repCustom}d` : "Custom"]].map(([k, l]) => `<button type="button" class="qp small${repRange === k ? " on" : ""}" data-rrange="${k}">${l}</button>`).join("")}</div><button type="button" class="secondary radjust${repEdit ? " on" : ""}" data-repedit>${ico("gear")}${repEdit ? "Done" : "Adjust"}</button></div>
     ${repLoading ? `<div class="sub rload">Loading history…</div>` : ""}
     ${repEdit ? repSettingsHtml() : ""}
+    ${briefingHtml()}
     <div class="kpis">
       ${kpi("In recon", String(inRec.length), [tied ? `${money(tied)} invested` : "", trCars.length ? `${trCars.length} in transport` : ""].filter(Boolean).join(" · "), "")}
       ${(m => kpi("Typical days in recon", inRec.length ? fdS(m).replace("d", " days").replace("h", " hrs") : "—", `goal ${RECON_GOAL_DAYS} · max ${RECON_MAX_DAYS}`, m > RECON_MAX_DAYS ? "bad" : m > RECON_GOAL_DAYS ? "warn" : "good"))(med(ageA.map(c => reconDays(c))))}
@@ -3572,13 +3629,13 @@ async function setMonitorsQuick(v){
 }
 async function toggleNeed(i, done, vinArg){
   actionBy = done ? await askWho("Who fixed it?") : "";
-  const vin = vinArg || openVin, c = cars.get(vin), s = c && c.safety; if (!s || !s.report) return;
+  const vin = vinArg || openVin, c = await freshCar(vin), s = c && c.safety; if (!s || !s.report || !s.report.needs[i]) return;
   const needs = s.report.needs.map((n, j) => j === i ? {...n, done, doneBy: done ? ME() : null, doneAt: done ? Date.now() : null} : {...n});
   try { await touch(vin, {safety: {...s, report: {...s.report, needs}}}); await addLog(vin, {kind: "checkoff", title: `${done ? "Fixed" : "Reopened"}: ${needs[i].action || needs[i].item}`}); }
   catch (e) { notify(writeErr(e)); renderDetail(); }
 }
 async function skipNeed(i, on, vinArg){
-  const vin = vinArg || openVin, c = cars.get(vin), s = c && c.safety; if (!s || !s.report) return;
+  const vin = vinArg || openVin, c = await freshCar(vin), s = c && c.safety; if (!s || !s.report || !s.report.needs[i]) return;
   actionBy = "";
   const needs = s.report.needs.map((n, j) => j === i ? {...n, skipped: on, skippedAt: on ? Date.now() : null, skippedBy: on ? ME() : null} : {...n});
   try { await touch(vin, {safety: {...s, report: {...s.report, needs}}}); await addLog(vin, {kind: "checkoff", title: `${on ? "Won't do" : "Back on the list"}: ${needs[i].action || needs[i].item}`}); notify(on ? "Marked won't do" : "Back on the list"); }
@@ -3787,7 +3844,7 @@ async function saveVehicle(){
   if (ty === "customs") { data.program = "customs"; data.customs = {job: "", state: "waiting", owner: "", due: "", startedAt: Date.now()}; }
   const as = ty === "recon" ? $("addArbSrc").value : "";
   const transit = as && as !== "Trade-in / no ARB" && $("addRecv").value === "transit";
-  if (as) data.arb = {source: as, lane: (puData && puData.lane) || "online", ext: puData && puData.ready ? 2 : 0, saleDate: $("addSaleDate").value || dayKey(Date.now()), saleAt: puData && puData.saleAt && puData.saleDate === $("addSaleDate").value ? puData.saleAt : null, received: transit ? "" : dayKey(Date.now()), deadline: "", status: "open", verify: false};
+  if (as) data.arb = {source: as, lane: (puData && puData.lane) || "online", ext: 0, readyLog: !!(puData && puData.ready), saleDate: $("addSaleDate").value || dayKey(Date.now()), saleAt: puData && puData.saleAt && puData.saleDate === $("addSaleDate").value ? puData.saleAt : null, received: transit ? "" : dayKey(Date.now()), deadline: "", status: "open", verify: false};
   if (puData) data.purchase = purchaseRecord(puData);
   if (transit && !data.location) data.location = transportLabel(puData);
   Object.assign(data, {stage: $("stageInput").value, assignedTo: $("ownerInput").value, monitors: $("monitorsInput").value, photos: [], aiDecoded: aiFilled, archived: false,
@@ -4096,8 +4153,8 @@ async function uploadPhotos(vin, files, caption){
     catch (e) { notify(e && e.code === "too_large" ? "That photo is too big." : e && e.code === "quota_or_state" ? "Photo storage is full." : "A photo failed to upload."); }
   }
   if (!added.length) return 0;
-  const cur = cars.get(vin);
-  await touch(vin, {photos: [...((cur && cur.photos) || []), ...added]});
+  const cur = await freshCar(vin), have = (cur && cur.photos) || [];
+  await touch(vin, {photos: [...have, ...added.filter(a => !have.some(h => h.id === a.id))]});
   await addLog(vin, {kind: "photo", title: `Added ${plural(added.length, "photo")}`, text: caption || ""});
   notify("Photos added"); return added.length;
 }
@@ -4125,15 +4182,15 @@ function openViewer(v){
 }
 async function viewerCover(){
   actionBy = "";
-  const vin = openVin, c = cars.get(vin); const ph = [...(c.photos || [])]; const [p] = ph.splice(viewer.i, 1); ph.unshift(p);
+  const vin = openVin, shown = (cars.get(vin).photos || [])[viewer.i]; if (!shown) return; const c = await freshCar(vin); const ph = [...(c.photos || [])]; const k = ph.findIndex(x => x.id === shown.id); if (k < 0) return; const [p] = ph.splice(k, 1); ph.unshift(p);
   try { await touch(vin, {photos: ph}); $("viewerDialog").close(); notify("Cover photo set"); } catch (e) { notify(writeErr(e)); }
 }
 async function viewerDelete(){
   actionBy = "";
-  const vin = openVin, c = cars.get(vin); const ph = [...(c.photos || [])]; const [p] = ph.splice(viewer.i, 1);
-  const before = [...(c.photos || [])]; let undone = false;
+  const vin = openVin, shown = (cars.get(vin).photos || [])[viewer.i]; if (!shown) return; const c = await freshCar(vin); const ph = [...(c.photos || [])]; const k = ph.findIndex(x => x.id === shown.id); if (k < 0) return; const [p] = ph.splice(k, 1);
+  let undone = false;
   try { await touch(vin, {photos: ph}); $("viewerDialog").close(); await addLog(vin, {kind: "photo", title: "Removed a photo"});
-    notifyUndo("Photo deleted", async () => { undone = true; await touch(vin, {photos: before}); });
+    notifyUndo("Photo deleted", async () => { undone = true; const f = await freshCar(vin), cur = [...(f.photos || [])]; if (!cur.some(x => x.id === p.id)) { cur.splice(Math.min(k, cur.length), 0, p); await touch(vin, {photos: cur}); } });
     setTimeout(async () => { if (!undone && assets) { try { await assets.delete(p.id); } catch {} } }, 9000); }
   catch (e) { notify(writeErr(e)); }
 }
@@ -4388,9 +4445,31 @@ function openAddTask(){
 }
 /* inventory quick update: type anything ("8526 oil change done, to detail"), it finds the car and pre-fills Post update */
 function quOpen(vin, text){
-  $("quickUpIn").value = ""; $("quChoices").innerHTML = ""; setText("quStatus", "");
+  $("quickUpIn").value = ""; DRAFT.set("qu", ""); $("quChoices").innerHTML = ""; setText("quStatus", "");
   openCar(vin);
   setTimeout(() => { openLogDialog(""); $("logText").value = text; setText("logStatus", "Check it, then tap Post. The AI reads it and updates the car."); $("logText").focus(); }, 350);
+}
+/* Notes: saved exactly as typed. Drafts survive a dropped connection or reload. */
+const DRAFT = {get: k => { try { return localStorage.getItem("er.draft." + k) || ""; } catch { return ""; } }, set: (k, v) => { try { v ? localStorage.setItem("er.draft." + k, v) : localStorage.removeItem("er.draft." + k); } catch {} }};
+async function postNote(vin, text){
+  text = String(text || "").trim().slice(0, 2000); if (!text) return false;
+  if (!db) { notify("Not connected. Your note is kept, try again in a moment."); return false; }
+  if (vin && cars.has(vin)) { await addLog(vin, {kind: "note", title: "Note", text}); return true; }
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  await db.doc(`activity/_team_${id}`).set({ts: Date.now(), by: ME(), kind: "note", title: "Team note", text, vin: "_team", car: "Team note", stock: ""});
+  return true;
+}
+function noteCarOptions(){ const sel = $("noteCar"); if (!sel) return; const cur = sel.value; sel.innerHTML = `<option value="">No car (team note)</option>` + [...cars.values()].filter(c => !c.archived).sort((a, b) => String(a.stock || "~").localeCompare(String(b.stock || "~"))).map(c => `<option value="${esc(c.vin)}">${esc((c.stock ? c.stock + " · " : "") + carTitle(c))}</option>`).join(""); sel.value = cars.has(cur) ? cur : ""; }
+function wireNote(inId, btnId, vinFn, statusId, draftKey){
+  const inp = $(inId), btn = $(btnId); if (!inp || !btn) return;
+  const dk = () => typeof draftKey === "function" ? draftKey() : draftKey;
+  inp.value = DRAFT.get(dk());
+  inp.addEventListener("input", () => DRAFT.set(dk(), inp.value));
+  const go = async () => { const text = inp.value.trim(); if (!text) { inp.focus(); return; } btn.disabled = true;
+    try { if (await postNote(vinFn(), text)) { inp.value = ""; DRAFT.set(dk(), ""); notify("Note posted"); if (statusId) setText(statusId, ""); } }
+    catch (e) { const m = "Didn't save: " + (writeErr ? writeErr(e) : "connection problem") + " Your note is kept."; if (statusId) setText(statusId, m); else notify(m); }
+    finally { btn.disabled = false; } };
+  btn.onclick = go; inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); go(); } });
 }
 async function quickUpdate(){
   const el = $("quickUpIn"), text = el.value.trim(); if (!text) { el.focus(); return; }
@@ -4417,26 +4496,31 @@ Return ONLY JSON: {"stocks": [string]}`, {modelTier: "quick", cache: false});
   setText("quStatus", "Which car?");
   $("quChoices").innerHTML = cands.slice(0, 6).map(c => `<button type="button" class="qp" data-qucar="${esc(c.vin)}">${c.stock ? `<b>${esc(c.stock)}</b> ` : ""}${esc(carTitle(c))}${c.extColor ? " · " + esc(c.extColor) : ""}</button>`).join("");
 }
-async function quickTask(){
-  const el = $("quickTaskIn"), text = el.value.trim(); if (!text) { el.focus(); return; }
+let ttCarText = "";
+async function quickTask(fromText){
+  const el = $("quickTaskIn"), text = (typeof fromText === "string" ? fromText : el.value).trim(); if (!text) { el.focus(); return; }
+  if (typeof fromText === "string") notify("Reading it…");
   const btn = $("quickTaskGo"); btn.disabled = true; setText("quickTaskGo", "Reading…");
   let r = null;
   if (sample) {
-    const list = [...cars.values()].filter(c => !c.archived).map(c => `${c.stock || "-"} | ${carTitle(c)} ${c.extColor || ""} | ${c.program || "recon"}${c.storage && c.storage.spot ? " spot " + c.storage.spot : ""}`).join("\n");
+    const act = [...cars.values()].filter(c => !c.archived), list = act.map((c, i) => `${i + 1} | ${c.stock || "no stock"} | ${carTitle(c)} ${c.trim || ""} ${c.extColor || ""} | VIN ends ${String(c.vin).slice(-6)} | ${c.program || "recon"}${c.storage && c.storage.spot ? " spot " + c.storage.spot : ""}`).join("\n");
     try { r = await sample.json(`Turn this dealership job request into a task. Today is ${new Date().toDateString()} (${dayKey(Date.now())}).
 Team: ${TEAM.join(", ")}.
-Cars (stock | car | type):
+Cars (line | stock | car | VIN end | type):
 ${list}
 Request: "${text.slice(0, 500)}"
-Rules: "assignee" only if a team name is clearly given, else "". "due" as YYYY-MM-DD only if a day is given (tomorrow, Friday, etc), else "". "stocks": stock numbers of cars this is clearly about; if the car is described but more than one car could match, list all candidates; if no car, []. "category": "recon" for car repair/recon work, "customs" for customs/storage work, else "dealership". "text": the job in short imperative words without the name/date.
-Return ONLY JSON: {"text": string, "assignee": string, "due": string, "stocks": [string], "category": string}`, {modelTier: "quick", cache: false}); } catch {}
+Rules: "assignee" only if a team name is clearly given, else "". "due" as YYYY-MM-DD only if a day is given (tomorrow, Friday, etc), else "". "cars": line numbers of cars this is clearly about (same make AND model, or stock number, or VIN digits). Never match a different model: "BMW 540" is not an M4. If the car is described but more than one listed car could match, list all candidates. If no listed car fits, []. "carText": the car as written in the request (e.g. "BMW 540") if one is mentioned, else "". "category": "recon" for car repair/recon work, "customs" for customs/storage work, else "dealership". "text": the job in short imperative words without the name/date; if no listed car matched but a car was mentioned, keep that car in the text (e.g. "Fix BMW 540").
+Return ONLY JSON: {"text": string, "assignee": string, "due": string, "cars": [number], "carText": string, "category": string}`, {modelTier: "quick", cache: false}); } catch {}
   }
   btn.disabled = false; setText("quickTaskGo", "Add");
   openAddTask();
   $("ttText").value = (r && str(r.text, 300)) || text;
   if (r && TEAM.includes(r.assignee)) { ttFor = r.assignee; pickRow("ttForRow", [...TEAM, "Anyone"], ttFor, "ttfor"); }
   if (r && /^\d{4}-\d{2}-\d{2}$/.test(r.due || "")) $("ttDue").value = r.due;
-  const cands = r && Array.isArray(r.stocks) ? r.stocks.map(sn => [...cars.values()].find(c => !c.archived && c.stock && stockKey(c.stock) === stockKey(sn))).filter(Boolean) : [];
+  const act2 = [...cars.values()].filter(c => !c.archived);
+  let cands = r && Array.isArray(r.cars) ? [...new Set(r.cars.map(n => act2[Number(n) - 1]).filter(Boolean))] : [];
+  if (!cands.length && r && Array.isArray(r.stocks)) cands = r.stocks.map(sn => act2.find(c => c.stock && stockKey(c.stock) === stockKey(sn))).filter(Boolean);
+  ttCarText = !cands.length && r ? str(r.carText, 60) || "" : "";
   if (cands.length === 1) $("ttCar").value = cands[0].vin;
   else if (cands.length > 1) { $("ttCar").insertAdjacentHTML("afterbegin", `<option value="__pick">Pick a car…</option>`); $("ttCar").value = "__pick"; setText("ttStatus", `Which car? Could be ${cands.map(c => (c.stock ? c.stock + " " : "") + carTitle(c)).join(" or ")}. Pick it, or choose No car.`); }
   else $("ttCar").value = "";
@@ -4452,11 +4536,11 @@ async function saveTeamTask(){
   if (ttFrom === "Anyone") ttFrom = "";
   const btn = $("saveTask"); btn.disabled = true;
   try {
-    await db.collection("tasks").add({text, due: $("ttDue").value || "", category: ["recon", "dealership", "customs"].includes($("ttCar").dataset.cat) ? $("ttCar").dataset.cat : vin ? "recon" : "dealership", assignee: ttFor === "Anyone" ? "" : ttFor, from: ttFrom, ...(ttRequest ? {request: ttRequest} : {}), vin: vin || "", stock: c ? c.stock || "" : "", car: c ? carTitle(c) : "", done: false, createdAt: Date.now(), createdBy: ttFrom || meId});
+    await db.collection("tasks").add({text, due: $("ttDue").value || "", category: ["recon", "dealership", "customs"].includes($("ttCar").dataset.cat) ? $("ttCar").dataset.cat : vin ? "recon" : "dealership", assignee: ttFor === "Anyone" ? "" : ttFor, from: ttFrom, ...(ttRequest ? {request: ttRequest} : {}), vin: vin || "", stock: c ? c.stock || "" : "", car: c ? carTitle(c) : (ttCarText || ""), done: false, createdAt: Date.now(), createdBy: ttFrom || meId});
     actionBy = ttFrom;
     if (c) await addLog(vin, {kind: "note", title: `Team task for ${ttFor && ttFor !== "Anyone" ? ttFor : "anyone"}`, text: ttFrom ? `${text} (from ${ttFrom})` : text});
     $("taskDialog").close(); notify("Task added");
-    if (ttRequest) { $("quickTaskIn").value = ""; ttRequest = ""; }
+    if (ttRequest) { $("quickTaskIn").value = ""; ttRequest = ""; } ttCarText = "";
   } catch (e) { setText("ttStatus", writeErr(e)); } finally { btn.disabled = false; }
 }
 async function toggleTeamTask(id, done){
@@ -4544,7 +4628,7 @@ document.addEventListener("click", e => {
   const by = t.closest("[data-by]"); if (by) { const row = by.closest("[data-byrow]"); const on = !by.classList.contains("on"); row.querySelectorAll(".qp").forEach(x => x.classList.remove("on")); const o = row.querySelector(".byother"); if (o) o.value = ""; by.classList.toggle("on", on); actionBy = on ? by.dataset.by : ""; if (on) rememberMe(by.dataset.by); return; }
   const nc = t.closest("[data-nochange]"); if (nc) { noChange(nc.dataset.nochange); return; }
   const rmv = t.closest("[data-remove]"); if (rmv) { e.stopPropagation(); openRemove(rmv.dataset.remove); return; }
-  const v = t.closest("[data-vin]"); if (v) { const go = v.dataset.goto; openCar(v.dataset.vin); if (go) goTo(go); return; }
+  const v = t.closest("[data-vin]"); if (v && (!v.dataset.vin || v.dataset.vin === "_team")) return; if (v) { const go = v.dataset.goto; openCar(v.dataset.vin); if (go) goTo(go); return; }
   const op = t.closest("[data-open]"); if (op) {
     const d = op.dataset.open;
     if (d === "vehicleDialog") openVehicleDialog(op.id === "editFacts" ? "edit" : "add");
@@ -4765,7 +4849,7 @@ async function readPurchase(){
     if (source && source !== "Trade-in / no ARB") $("addRecv").value = ciFiles.length ? "here" : "transit";
     if (ann) { const n = $("notesInput"); const line = "Announced at sale: " + ann; if (!n.value.includes(line)) { n.value = n.value.trim() ? n.value.trim() + "\n" + line : line; filled.pu.set("notesInput", n.value); } }
     if (!got.length) { puData = null; tile("pu", "warn", "Couldn't read it. Get the whole page in, no glare."); return; }
-    const x = source && saleDate && source !== "Trade-in / no ARB" ? arbCalc({source, lane: puData.lane, ext: puData.ready ? 2 : 0, saleDate}) : null;
+    const x = source && saleDate && source !== "Trade-in / no ARB" ? arbCalc({source, lane: puData.lane, ext: 0, saleDate}) : null;
     puFound = `${[puData.location || puData.auctionName, source && (puData.lane === "inlane" ? "in-lane" : "online"), puData.entry && "entry " + puData.entry, puData.price && "$" + puData.price.toLocaleString()].filter(Boolean).join(" · ") || "Car details read"}${x ? `. ARB closes ${fmtDl(x.dl)} (${x.why})${puData.lane === "inlane" ? "" : ", sooner if the car arrives early (2 days after received)"}.` : !source ? ". No auction found: pick Bought at below if it's an auction car." : source !== "Trade-in / no ARB" && !saleDate ? ". No sale date found: set the purchase date below." : ""}`;
     tile("pu", "done", `Read ✓ ${got.join(", ")}`);
     if ($("moreDetails")) $("moreDetails").open = true;
@@ -4782,15 +4866,15 @@ async function saveDocs(vin, kind, files){
     catch (e) { notify(e && e.code === "too_large" ? "That photo is too big." : `A ${DOC_LBL[kind] || "document"} page failed to upload.`); }
   }
   if (!docs.length) return;
-  const cur = cars.get(vin), prev = cur && Array.isArray(cur.docs) ? cur.docs : [];
-  await touch(vin, {docs: [...prev, ...docs].slice(-20)});
+  const cur = await freshCar(vin), prev = cur && Array.isArray(cur.docs) ? cur.docs : [];
+  await touch(vin, {docs: [...prev, ...docs.filter(d => !prev.some(x => x.id === d.id))].slice(-20)});
   await addLog(vin, {kind: "note", title: `${DOC_LBL[kind] || "Document"} saved`});
 }
 async function applyPurchaseToExisting(vin, p, files){
   const c = cars.get(vin); if (!c) return;
   const patch = {purchase: purchaseRecord(p)};
   const st = c.arb && c.arb.status;
-  if (p.source && p.saleDate && (!st || st === "open")) patch.arb = {source: p.source, lane: p.lane, ext: p.ready ? 2 : 0, saleDate: p.saleDate, saleAt: p.saleAt || null, deadline: (c.arb && c.arb.deadline) || "", status: "open", verify: false, received: c.arb && "received" in c.arb ? c.arb.received : dayKey(c.createdAt || Date.now())};
+  if (p.source && p.saleDate && (!st || st === "open")) patch.arb = {source: p.source, lane: p.lane, ext: 0, readyLog: !!p.ready, saleDate: p.saleDate, saleAt: p.saleAt || null, deadline: (c.arb && c.arb.deadline) || "", status: "open", verify: false, received: c.arb && "received" in c.arb ? c.arb.received : dayKey(c.createdAt || Date.now())};
   await touch(vin, patch);
   if (patch.arb) { const x = arbCalc(arbWithReceived({...c, arb: patch.arb})); await addLog(vin, {kind: "note", title: `ARB set from purchase confirmation: ${p.source}, closes ${x ? fmtDl(x.dl) : "?"}`, text: `Purchased ${p.saleDate}${x ? " · " + x.why : ""}`}); }
   if (files.length) await saveDocs(vin, "purchase", files);
@@ -4810,31 +4894,41 @@ function gsFind(q){
     .sort((a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || reconDays(b) - reconDays(a)).slice(0, 7);
 }
 function gsRender(){ const q = $("gsearch").value.trim(), r = $("gsres"), hits = gsFind(q); if (!q) { r.hidden = true; return; }
-  r.innerHTML = hits.length ? hits.map(c => `<button type="button" class="gsrow" data-vin="${esc(c.vin)}">${prThumb(c)}<span class="prname"><span class="prtop">${stockTag(c)}<strong>${esc(carTitle(c))}</strong></span><small>${pill(c.stage)}${c.archived ? " Archived" : ""} ${esc(c.vin)}</small></span></button>`).join("") : `<div class="gsnone">No car matches “${esc(q)}”.</div>`; r.hidden = false; }
+  const ai = q.length >= 3 ? `<button type="button" class="gsrow gsai" data-gsai><span class="prthumb gsaiico">${ico("plus")}</span><span class="prname"><strong>Add as task: “${esc(q.slice(0, 80))}”</strong><small>AI finds the car if it's on the board. If not, the task is still saved.${hits.length ? "" : " Press Enter."}</small></span></button>` : "";
+  r.innerHTML = (hits.length ? hits.map(c => `<button type="button" class="gsrow" data-vin="${esc(c.vin)}">${prThumb(c)}<span class="prname"><span class="prtop">${stockTag(c)}<strong>${esc(carTitle(c))}</strong></span><small>${pill(c.stage)}${c.archived ? " Archived" : ""} ${esc(c.vin)}</small></span></button>`).join("") : `<div class="gsnone">No car matches “${esc(q)}”.</div>`) + ai; r.hidden = false; }
+function gsTask(){ const q = $("gsearch").value.trim(); if (!q) return; gsClose(); quickTask(q); }
 $("gsearch").addEventListener("input", gsRender);
 $("gsearch").addEventListener("focus", gsRender);
-$("gsearch").addEventListener("keydown", e => { if (e.key === "Enter") { const h = gsFind($("gsearch").value.trim())[0]; if (h) { gsClose(); openCar(h.vin); } } if (e.key === "Escape") gsClose(); });
+$("gsearch").addEventListener("keydown", e => { if (e.key === "Enter") { const q = $("gsearch").value.trim(), h = gsFind(q)[0]; if (h) { gsClose(); openCar(h.vin); } else if (q.length >= 3) gsTask(); } if (e.key === "Escape") gsClose(); });
 function gsClose(){ $("gsres").hidden = true; $("gsearch").value = ""; $("gsearch").blur(); document.body.classList.remove("gsopen"); }
-document.addEventListener("click", e => { if (e.target.closest("#gsbtn")) { document.body.classList.add("gsopen"); setTimeout(() => $("gsearch").focus(), 30); return; } if (e.target.closest(".gsrow")) { setTimeout(gsClose, 0); return; } if (!e.target.closest("#gsearchWrap")) { $("gsres").hidden = true; document.body.classList.remove("gsopen"); } });
+document.addEventListener("click", e => { if (e.target.closest("#gsbtn")) { document.body.classList.add("gsopen"); setTimeout(() => $("gsearch").focus(), 30); return; } if (e.target.closest("[data-gsai]")) { gsTask(); return; } if (e.target.closest(".gsrow")) { setTimeout(gsClose, 0); return; } if (!e.target.closest("#gsearchWrap")) { $("gsres").hidden = true; document.body.classList.remove("gsopen"); } });
 /* Daily briefing: one message the team can paste in the group chat */
-function briefingText(){
+/* Daily briefing data: used by the copy-paste text and the top of Reports */
+const BOSS = "Alex";
+function briefingData(){
   const now = Date.now(), all = [...cars.values()].filter(c => !c.archived && isRecon(c) && c.stage !== "sold");
   const d0 = new Date(); d0.setHours(0, 0, 0, 0); const t0 = d0.getTime(), y0 = t0 - 864e5;
   const sm = c => `${c.stock ? c.stock + " " : ""}${[c.year, c.make, c.model].filter(Boolean).join(" ")}`;
+  const own = c => c.assignedTo ? c.assignedTo : "no owner";
   const tr = all.filter(c => c.stage === "transport" || inTransit(c)), rec = all.filter(c => !DONE.includes(c.stage) && !tr.includes(c)), ready = all.filter(c => c.stage === "ready");
-  const L = [`ELITE RECON · ${new Date().toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"})}`, `${rec.length} in recon · ${tr.length} in transport · ${ready.length} ready to sell`];
+  const S = [], add = (t, items, tone) => { if (items.length) S.push({t, items, tone}); };
   const arbs = all.filter(arbOpen).sort((a, b) => arbInfo(a).dl - arbInfo(b).dl);
-  if (arbs.length) { L.push("", "ARB DEADLINES"); arbs.forEach(c => { const ai = arbInfo(c); L.push(`• ${sm(c)}: ${ai.lbl.replace(/^ARB /, "")}, closes ${fmtDl(ai.dl)}${tr.includes(c) ? " · still on the truck" : ""}`); }); }
-  const late = rec.filter(c => reconDays(c) > RECON_GOAL_DAYS).sort((a, b) => reconDays(b) - reconDays(a));
-  if (late.length) { L.push("", `PAST THE ${RECON_GOAL_DAYS}-DAY GOAL`); late.forEach(c => L.push(`• ${sm(c)}: day ${Math.floor(reconDays(c))}, in ${stageOf(c.stage).l}`)); }
-  const off = rec.filter(isOff);
-  if (off.length) { L.push("", "AT OUTSIDE SHOPS"); off.forEach(c => { const due = c.offsite.expected, over = due && new Date(due + "T23:59:59").getTime() < now; L.push(`• ${sm(c)} at ${c.offsite.place}${due ? `, due ${fmtDl(new Date(due + "T12:00:00").getTime())}${over ? " (LATE)" : ""}` : ""}`); }); }
-  const steps = rec.filter(c => c.next).sort((a, b) => reconDays(b) - reconDays(a));
-  if (steps.length) { L.push("", "NEXT STEPS"); steps.forEach(c => L.push(`• ${sm(c)}: ${cap(c.next)}`)); }
-  const yd = activity.filter(a => (a.ts || 0) >= y0 && (a.ts || 0) < t0 && ["stage", "checkoff", "checkin"].includes(a.kind));
-  if (yd.length) { L.push("", "DONE YESTERDAY"); yd.slice(0, 12).forEach(a => L.push(`• ${a.stock ? a.stock + " " : ""}${a.car || ""}: ${a.title}`)); }
-  return L.join("\n");
+  const boss = [];
+  teamTasks.filter(t => !t.done && t.assignee === BOSS).forEach(t => boss.push({vin: t.vin || "", txt: `${t.car ? (t.stock ? t.stock + " " : "") + t.car + ": " : ""}${t.text}${t.due ? ` (due ${fmtDl(new Date(t.due + "T12:00:00").getTime())})` : ""}`}));
+  arbs.filter(c => arbInfo(c).left < 2 * 864e5).forEach(c => { const ai = arbInfo(c); boss.push({vin: c.vin, txt: `${sm(c)}: ARB decision, claim or no claim. Closes ${fmtDl(ai.dl)}${ai.issues ? ` · ${plural(ai.issues, "issue")} found` : ""}`}); });
+  rec.filter(c => reconDays(c) > RECON_MAX_DAYS).forEach(c => boss.push({vin: c.vin, txt: `${sm(c)}: day ${Math.floor(reconDays(c))}, past the ${RECON_MAX_DAYS}-day max. Owner: ${own(c)}`}));
+  add(`Needs ${BOSS}`, boss, "bad");
+  add("ARB deadlines", arbs.map(c => { const ai = arbInfo(c); return {vin: c.vin, txt: `${sm(c)}: ${ai.lbl.replace(/^ARB /, "")}, closes ${fmtDl(ai.dl)}${tr.includes(c) ? " · still on the truck" : ""}`}; }), "warn");
+  add(`Past the ${RECON_GOAL_DAYS}-day goal`, rec.filter(c => reconDays(c) > RECON_GOAL_DAYS).sort((a, b) => reconDays(b) - reconDays(a)).map(c => ({vin: c.vin, txt: `${sm(c)}: day ${Math.floor(reconDays(c))}, in ${stageOf(c.stage).l} · owner ${own(c)}`})), "warn");
+  add("At outside shops", rec.filter(isOff).map(c => { const due = c.offsite.expected, over = due && new Date(due + "T23:59:59").getTime() < now; return {vin: c.vin, txt: `${sm(c)} at ${c.offsite.place}${due ? `, due ${fmtDl(new Date(due + "T12:00:00").getTime())}${over ? " (LATE)" : ""}` : ""}`}; }), "");
+  add("Next steps", rec.filter(c => c.next).sort((a, b) => reconDays(b) - reconDays(a)).map(c => ({vin: c.vin, txt: `${sm(c)}: ${cap(c.next)} · owner ${own(c)}`})), "");
+  add("Done yesterday", activity.filter(a => (a.ts || 0) >= y0 && (a.ts || 0) < t0 && ["stage", "checkoff", "checkin"].includes(a.kind)).slice(0, 12).map(a => ({vin: a.vin, txt: `${a.stock ? a.stock + " " : ""}${a.car || ""}: ${a.title}`})), "good");
+  return {head: `ELITE RECON · ${new Date().toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"})}`, sum: `${rec.length} in recon · ${tr.length} in transport · ${ready.length} ready to sell`, S};
 }
+function briefingText(){ const b = briefingData(), L = [b.head, b.sum]; b.S.forEach(x => { L.push("", x.t.toUpperCase()); x.items.forEach(i => L.push("• " + i.txt)); }); return L.join("\n"); }
+function briefingHtml(){ const b = briefingData();
+  return `<section class="rbrief"><div class="rbhead"><div><h2>Today's briefing</h2><p class="sub">${esc(b.sum)}</p></div><button type="button" class="secondary" data-brief>${ico("doc")}Copy for team chat</button></div>
+    ${b.S.length ? `<div class="rbgrid">${b.S.map(x => `<div class="rbsec ${x.tone}"><h3>${esc(x.t)} <span>${x.items.length}</span></h3><ul>${x.items.slice(0, 8).map(i => `<li>${i.vin && cars.has(i.vin) ? `<button type="button" class="linkbtn" data-vin="${esc(i.vin)}">${esc(i.txt)}</button>` : esc(i.txt)}</li>`).join("")}${x.items.length > 8 ? `<li class="sub">+${x.items.length - 8} more in the copy</li>` : ""}</ul></div>`).join("")}</div>` : `<p class="sub">Nothing urgent today.</p>`}</section>`; }
 function openBriefing(){
   let d = $("briefDialog");
   if (!d) { d = document.createElement("dialog"); d.id = "briefDialog"; d.className = "dialog";
@@ -5147,6 +5241,7 @@ $("programFilter").addEventListener("change", renderInventory);
   if (head) head.insertAdjacentHTML("afterend", html); else $("results").insertAdjacentHTML("beforebegin", html); }
 $("quickUpGo").onclick = quickUpdate;
 $("quickUpIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); quickUpdate(); } });
+$("quickUpIn").value = DRAFT.get("qu"); $("quickUpIn").addEventListener("input", () => DRAFT.set("qu", $("quickUpIn").value));
 $("programFilter").insertAdjacentHTML("afterend", `<button type="button" class="secondary sortbtn" id="sortBtn" title="Change the order of the list"></button>`);
 setText("sortBtn", SORT_LABEL[invSort] || SORT_LABEL.pctAsc);
 $("sortBtn").onclick = () => { invSort = invSort === "pctAsc" ? "pctDesc" : invSort === "pctDesc" ? "updated" : "pctAsc"; try { localStorage.setItem("er.sort", invSort); } catch {} setText("sortBtn", SORT_LABEL[invSort]); renderInventory(); };
@@ -5245,7 +5340,12 @@ resetBrief(); renderWho();
   /* Today: quick update gets its own card; the full list lives on Cars */
   const invPanel = $("carGridBody").closest("section.panel"); invPanel.id = "invPanel";
   const qu = document.querySelector(".quickup");
-  if (qu) { const card = document.createElement("section"); card.className = "panel pad todayquick"; card.id = "todayQuick"; card.innerHTML = `<h2>Quick update</h2><p class="sub">Type what happened to any car, like "8526 oil change done". The board finds the car and logs it.</p>`; card.append(qu); $("alertPanel").before(card); }
+  if (qu) { const card = document.createElement("section"); card.className = "panel pad todayquick"; card.id = "todayQuick"; card.innerHTML = `<h2>Quick update</h2><p class="sub">Type what happened to any car, like "8526 oil change done". The board finds the car and logs it.</p>`; card.append(qu);
+    card.insertAdjacentHTML("beforeend", `<div class="noteblock"><div class="qulabel">Add note <span>saved exactly as written, no AI</span></div><div class="notebox"><select id="noteCar" aria-label="Car for this note (optional)"><option value="">No car (team note)</option></select><input id="noteIn" type="text" autocomplete="off" maxlength="2000" placeholder="Write a note…" aria-label="Note"><button type="button" id="noteGo" class="primary">Post</button></div><div class="sub qustatus" id="noteStatus" role="status"></div></div>`);
+    $("alertPanel").before(card);
+    wireNote("noteIn", "noteGo", () => $("noteCar").value, "noteStatus", "dash");
+    ["focus", "mousedown", "touchstart"].forEach(ev => $("noteCar").addEventListener(ev, noteCarOptions, {passive: true})); noteCarOptions(); }
+  wireNote("carNoteIn", "carNoteGo", () => openVin, null, () => "car." + (openVin || ""));
   /* phone tab bar */
   const tabs = document.createElement("nav"); tabs.className = "tabbar"; tabs.setAttribute("aria-label", "Main");
   tabs.innerHTML = `<button type="button" data-screen="dashboard">${ico2('<path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/>')}<span>Dashboard</span><b class="tabbadge" id="tabBadge" hidden></b></button>

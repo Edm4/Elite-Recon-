@@ -79,6 +79,31 @@ async function notifyHub(env, ctx, paths){
   try { const hub = env.HUB.get(env.HUB.idFromName("main")); ctx.waitUntil(hub.fetch("https://hub/notify", {method: "POST", body: JSON.stringify({paths})})); } catch {}
 }
 
+/* Plan several writes, then apply them all at once (all or nothing). Later ops see earlier ones. */
+async function planWrites(env, user, ops){
+  const now = Date.now(), cur = new Map(), stmts = [], paths = [];
+  for (const o of ops) {
+    const p = splitPath(o.path); if (!p) throw {status: 400, code: "invalid_request", message: "bad path"};
+    paths.push(o.path);
+    if (o.op === "delete") { cur.set(o.path, null); stmts.push(env.DB.prepare("DELETE FROM docs WHERE path = ?").bind(o.path)); continue; }
+    if (!isObj(o.data)) throw {status: 400, code: "invalid_request", message: "data must be an object"};
+    let next;
+    if (o.op === "set") next = stripDeletes(o.data);
+    else if (o.op === "update") {
+      let base = cur.has(o.path) ? cur.get(o.path) : undefined;
+      if (base === undefined) { const r = await env.DB.prepare("SELECT data FROM docs WHERE path = ?").bind(o.path).first(); base = r ? JSON.parse(r.data) : null; }
+      if (!base) throw {status: 404, code: "not_found", message: "document does not exist"};
+      next = deepMerge(base, o.data);
+    } else throw {status: 400, code: "invalid_request", message: "bad op"};
+    const body = JSON.stringify(next);
+    if (body.length > 1_000_000) throw {status: 413, code: "too_large", message: "document over 1 MB"};
+    cur.set(o.path, next);
+    stmts.push(env.DB.prepare(`INSERT INTO docs (path, coll, id, data, version, updated_at, updated_by) VALUES (?, ?, ?, ?, 1, ?, ?)
+      ON CONFLICT(path) DO UPDATE SET data = excluded.data, version = docs.version + 1, updated_at = excluded.updated_at, updated_by = excluded.updated_by`).bind(o.path, p.coll, p.id, body, now, user.id));
+  }
+  if (stmts.length) await env.DB.batch(stmts);
+  return paths;
+}
 async function writeDoc(env, user, path, op, data){
   const p = splitPath(path); if (!p) throw {status: 400, code: "invalid_request", message: "bad path"};
   const now = Date.now();
@@ -138,6 +163,7 @@ async function runAI(env, body){
 function mockAI(body){
   const p = typeof body.input === "string" ? body.input : JSON.stringify(body.input);
   if (/PURCHASE CONFIRMATION/.test(p)) return JSON.stringify({vin: "1FA6P8CF5L5100001", year: 2020, make: "Ford", model: "Mustang", trim: "GT", color: "Red", mileage: 12345, auctionName: "Manheim", location: "Manheim Dallas", lane: "online", saleDate: "2026-12-03", saleTime: "2:14 PM", price: 31000, entry: "8-37", workOrder: "123", pickup: "Manheim Dallas, Dallas, TX", pickupCity: "Dallas", ready: false, announcements: null});
+  if (/Turn this dealership job request into a task/.test(p)) { const m = /Request: "([^"]*)"/.exec(p); const t = m ? m[1] : ""; return JSON.stringify({text: t, assignee: "", due: "", cars: [], carText: /bmw/i.test(t) ? "BMW 540" : "", category: "dealership"}); }
   if (/VIN decoder|decode/i.test(p)) return JSON.stringify({year: 2020, make: "Ford", model: "Mustang", trim: "GT", body: "Coupe", engine: "5.0L V8", drive: "RWD", trans: "Automatic", fuel: "Gasoline"});
   if (/VIN/.test(p) && body.images && body.images.length) return JSON.stringify({vin: "1FA6P8CF5L5100002"});
   return JSON.stringify({ok: true, text: "mock"});
@@ -300,9 +326,8 @@ async function api(req, env, ctx, url, path){
   }
   if (path === "/api/write" && req.method === "POST") {
     const b = await body(); const ops = Array.isArray(b.ops) ? b.ops.slice(0, 50) : [b];
-    const done = [];
-    for (const o of ops) done.push(await writeDoc(env, user, o.path, o.op, o.data));
-    await notifyHub(env, ctx, done.map(d => d.path));
+    const paths = await planWrites(env, user, ops);
+    await notifyHub(env, ctx, paths);
     return json({ok: true});
   }
   if (path === "/api/query" && req.method === "POST") return json({docs: await runQuery(env, await body())});
