@@ -156,6 +156,10 @@
   #erGate input:focus{outline:2px solid #2659dc;outline-offset:-1px;border-color:#2659dc}
   #erGate button{width:100%;margin-top:18px;font:inherit;font-weight:700;padding:12px;border:0;border-radius:9px;background:#2659dc;color:#fff;cursor:pointer}
   #erGate button:disabled{opacity:.6}
+  #erGate .erPwWrap{position:relative}
+  #erGate .erPwWrap input{padding-right:70px}
+  #erGate button.erEye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:6px 10px;background:transparent;color:#2659dc;font-size:14px;font-weight:600;border-radius:7px}
+  #erGate button.erEye:focus-visible{outline:2px solid #2659dc}
   #erGate .erMsg{min-height:20px;margin-top:10px;color:#b83e3e;font-size:13px}
   #erGate .erFoot{margin-top:14px;font-size:12px;color:#8a95a3;text-align:center}
   #erTeamList,#erAdd,.erTeam .note{padding-left:18px;padding-right:18px}
@@ -180,16 +184,18 @@
     const setup = mode === "setup";
     g.innerHTML = `<form class="erCard" autocomplete="on">
       <div class="erBrand"><span class="erMark">ER</span>ELITE RECON</div>
-      <p>${setup ? "First time here. Create the admin account." : "Sign in to the recon board."}</p>
+      <p>${setup ? "First time here. Create the admin account. Password: 8+ characters." : "Sign in to the recon board."}</p>
       ${setup ? `<label for="erName">Your name</label><input id="erName" autocomplete="name" required maxlength="60">` : ""}
       <label for="erEmail">Email</label><input id="erEmail" type="email" autocomplete="username" autocapitalize="off" required>
-      <label for="erPw">Password</label><input id="erPw" type="password" autocomplete="${setup ? "new-password" : "current-password"}" required minlength="${setup ? 8 : 1}">
+      <label for="erPw">Password</label><div class="erPwWrap"><input id="erPw" type="password" autocomplete="${setup ? "new-password" : "current-password"}" required minlength="${setup ? 8 : 1}"><button type="button" class="erEye" aria-label="Show password" aria-pressed="false">Show</button></div>
       ${setup ? `<label for="erCode">Setup code</label><input id="erCode" autocomplete="off" required>` : ""}
       <button type="submit">${setup ? "Create admin account" : "Sign in"}</button>
       <div class="erMsg" role="alert">${esc(msg || "")}</div>
       <div class="erFoot">${setup ? "The setup code is the SETUP_CODE you saved in Cloudflare." : "Forgot your password? Ask the admin to reset it."}</div>
     </form>`;
-    const f = g.querySelector("form"), m = g.querySelector(".erMsg"), btn = g.querySelector("button");
+    const f = g.querySelector("form"), m = g.querySelector(".erMsg"), btn = g.querySelector('button[type="submit"]');
+    const eye = g.querySelector(".erEye"), pw = g.querySelector("#erPw");
+    eye.onclick = () => { const show = pw.type === "password"; pw.type = show ? "text" : "password"; eye.textContent = show ? "Hide" : "Show"; eye.setAttribute("aria-pressed", String(show)); eye.setAttribute("aria-label", show ? "Hide password" : "Show password"); pw.focus(); };
     setTimeout(() => (g.querySelector(setup ? "#erName" : "#erEmail") || {}).focus?.(), 30);
     f.onsubmit = async e => {
       e.preventDefault(); btn.disabled = true; m.textContent = "";
