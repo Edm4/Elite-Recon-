@@ -5,6 +5,8 @@
 const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS docs (path TEXT PRIMARY KEY, coll TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL, updated_by TEXT)`,
   `CREATE INDEX IF NOT EXISTS docs_coll ON docs(coll)`,
+  `CREATE INDEX IF NOT EXISTS docs_coll_ts ON docs(coll, json_extract(data, '$.ts'))`,
+  `CREATE INDEX IF NOT EXISTS docs_coll_created ON docs(coll, json_extract(data, '$.createdAt'))`,
   `CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member', pw TEXT NOT NULL, salt TEXT NOT NULL, created_at INTEGER NOT NULL, disabled INTEGER NOT NULL DEFAULT 0, aliases TEXT NOT NULL DEFAULT '[]')`,
   `CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS fails (k TEXT PRIMARY KEY, n INTEGER NOT NULL, since INTEGER NOT NULL)`,
@@ -141,8 +143,39 @@ function mockAI(body){
   return JSON.stringify({ok: true, text: "mock"});
 }
 
+/* ---------- nightly cleanup: photos + car log of cars archived 90+ days ago ---------- */
+const KEEP_DAYS = 90;
+async function cleanup(env){
+  await ensureSchema(env);
+  const cut = Date.now() - KEEP_DAYS * 864e5;
+  const r = await env.DB.prepare("SELECT path, id, data FROM docs WHERE coll = 'cars' AND json_extract(data, '$.archived') = 1 AND json_extract(data, '$.archivedAt') < ? AND json_extract(data, '$.trimmedAt') IS NULL LIMIT 50").bind(cut).all();
+  let cars = 0, files = 0;
+  for (const row of r.results || []) {
+    const car = JSON.parse(row.data);
+    const ids = [...new Set(row.data.match(/[a-z0-9]{32}/g) || [])];
+    for (const id of ids) {
+      const a = await env.DB.prepare("SELECT id FROM assets WHERE id = ?").bind(id).first();
+      if (!a) continue;
+      await env.FILES.delete(id); await env.DB.prepare("DELETE FROM assets WHERE id = ?").bind(id).run(); files++;
+    }
+    const n = (car.photos || []).length;
+    car.photos = [];
+    if (car.safety) { delete car.safety.photoId; delete car.safety.pages; }
+    delete car.docs;
+    car.trimmedAt = Date.now(); car.trimmedPhotos = n;
+    await env.DB.batch([
+      env.DB.prepare("UPDATE docs SET data = ?, version = version + 1, updated_at = ? WHERE path = ?").bind(JSON.stringify(car), Date.now(), row.path),
+      env.DB.prepare("DELETE FROM docs WHERE coll = ?").bind(`cars/${row.id}/log`),
+    ]);
+    cars++;
+  }
+  await env.DB.prepare("DELETE FROM sessions WHERE expires < ?").bind(Date.now()).run();
+  return {cars, files};
+}
+
 /* ---------- router ---------- */
 export default {
+  async scheduled(event, env, ctx){ ctx.waitUntil(cleanup(env)); },
   async fetch(req, env, ctx){
     const url = new URL(req.url), path = url.pathname;
     try {

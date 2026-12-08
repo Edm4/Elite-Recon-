@@ -28,3 +28,7 @@ new_sqlite_classes = ["Hub"]
 
 [observability]
 enabled = true
+
+# nightly cleanup at 3 AM Pacific (11:00 UTC)
+[triggers]
+crons = ["0 11 * * *"]
