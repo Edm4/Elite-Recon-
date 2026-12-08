@@ -1393,7 +1393,7 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
           <h2 style="margin:0">Smog</h2><span class="pill wait" id="monitorStatus">Not verified</span>
          </div>
          <div class="sub" id="monitorCheckedAt">Last checked: not recorded</div>
-         <div class="seg" id="monQuick" role="group" aria-label="Smog monitors set"><button type="button" data-mon="yes">Set</button><button type="button" data-mon="no">Not set</button><button type="button" data-mon="">Not checked</button></div>
+         <div class="seg" id="monQuick" role="group" aria-label="Smog monitors set"><button type="button" data-mon="yes">Set</button><button type="button" data-mon="no">Not set</button></div>
          <div class="sectionline"></div>
          <div class="checklist" id="monitorList">
           <div class="statusline"><span>Catalyst</span><span id="monitorCatalyst" class="sub">Not checked</span></div>
@@ -2630,7 +2630,7 @@ function setupAddForm(){
   segFor("addType", [["recon", "Recon"], ["storage", "Storage"], ["customs", "Customs"]]);
   segFor("addArbSrc", [["Manheim", "Manheim"], ["ACV", "ACV"], ["ADESA / OPENLANE", "ADESA / OPENLANE"], ["Other auction", "Other"], ["Trade-in / no ARB", "Trade-in"]], true).classList.add("chips");
   segFor("addRecv", [["here", "Here now"], ["transit", "In transport"]]);
-  segFor("monitorsInput", [["", "Not checked"], ["yes", "Set"], ["no", "Not set"]]);
+  segFor("monitorsInput", [["yes", "Set"], ["no", "Not set"]]);
   const pair = document.createElement("div"); pair.className = "pair2"; $("addSaleField").before(pair); pair.append($("addSaleField"), $("addRecvField"));
   sec("Basics", row);
   sec("Purchase & ARB", $("addArbField"));
