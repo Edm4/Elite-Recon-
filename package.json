@@ -1,0 +1,14 @@
+{
+  "name": "elite-recon",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "import": "node scripts/import.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
+}

@@ -1,0 +1,30 @@
+name = "elite-recon"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+[build]
+command = "node build.mjs"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/_blob/*"]
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elite-recon"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "elite-recon-photos"
+
+[durable_objects]
+bindings = [{ name = "HUB", class_name = "Hub" }]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]
+
+[observability]
+enabled = true
