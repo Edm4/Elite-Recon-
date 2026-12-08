@@ -226,7 +226,23 @@
       } catch (er) { m.textContent = er.message || "Couldn't sign in."; btn.disabled = false; }
     };
   }
-  function setMe(u){ me = {...u, appId: u.appId || u.id}; resolveReady(); setTimeout(teamUI, 0); }
+  function setMe(u){ me = {...u, appId: u.appId || u.id}; resolveReady(); setTimeout(teamUI, 0); setTimeout(checkMissingPhotos, 4000); }
+  /* Admin only: if cars point at photos that aren't stored here yet, offer the import right on screen */
+  async function checkMissingPhotos(){
+    if (!me || me.role !== "admin" || document.getElementById("erPhotoBar")) return;
+    try {
+      const cs = (await post("/api/query", {coll: "cars", limit: 1000})).docs || [];
+      const want = new Set(); for (const c of cs) { const d = c.data || {}; (d.photos || []).forEach(p => p && p.id && want.add(p.id)); (d.docs || []).forEach(p => p && p.id && want.add(p.id)); if (d.safety) { if (d.safety.photoId) want.add(d.safety.photoId); (d.safety.pages || []).forEach(x => x && want.add(typeof x === "string" ? x : x.id)); } }
+      const have = new Set(((await call("/api/assets")).assets || []).map(a => a.id));
+      const miss = [...want].filter(id => !have.has(id)).length; if (!miss) return;
+      const bar = document.createElement("div"); bar.id = "erPhotoBar";
+      bar.style.cssText = "position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto;z-index:9000;background:#17212e;color:#fff;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25);font:14px -apple-system,BlinkMacSystemFont,sans-serif";
+      bar.innerHTML = `<span style="flex:1 1 220px" id="erPhotoMsg">${miss} photo${miss === 1 ? "" : "s"} from the old board ${miss === 1 ? "isn't" : "aren't"} here yet. Pick the <b>elite-recon-photos</b> file to bring them over.</span><label style="background:#2659dc;color:#fff;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;min-height:44px;display:inline-flex;align-items:center">Import photos<input type="file" accept=".json,application/json" hidden></label><button type="button" aria-label="Hide" style="background:transparent;color:#cfd6de;border:0;font-size:20px;min-width:44px;min-height:44px;cursor:pointer">✕</button>`;
+      document.body.appendChild(bar);
+      bar.querySelector("button").onclick = () => bar.remove();
+      bar.querySelector("input").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) runImport(f, document.getElementById("erPhotoMsg")); };
+    } catch {}
+  }
   let outShown = false;
   function signedOut(){ if (outShown || !me) return; outShown = true; gate("login", "You were signed out. Sign in again."); }
 
@@ -271,8 +287,8 @@
     };
     drawTeam();
   }
-  async function runImport(file){
-    const t = document.getElementById("erImpTxt"), say = m => { if (t) t.textContent = m; };
+  async function runImport(file, msgEl){
+    const t = msgEl || document.getElementById("erImpTxt"), say = m => { if (t) t.textContent = m; };
     let data;
     try { say("Reading the file…"); data = JSON.parse(await file.text()); } catch { say("That file couldn't be read. Pick the elite-recon-import file I sent."); return; }
     if (!data || data.format !== "elite-recon-export" || !Array.isArray(data.docs)) { say("That isn't the import file. Pick elite-recon-import.json."); return; }
