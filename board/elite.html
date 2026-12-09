@@ -507,6 +507,8 @@ html[data-theme=dark] .chg.y{color:#f5c518}
 .uplist{display:grid;gap:8px;margin-top:8px}.upitem{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}.upitem img,.upth{width:52px;height:52px;object-fit:cover;border-radius:8px;background:var(--soft,#eef1f4);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--muted);flex:0 0 52px}
 .upinfo{flex:1 1 200px;min-width:0}.upinfo small{display:block;color:var(--muted);margin-top:2px}.upinfo .uperr{color:var(--red)}.upinfo .upok{color:var(--green);font-weight:600}.upitem .primary,.upitem .secondary{min-height:40px}.upitem.busy .upinfo small::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}.uphow{margin-top:12px}
 @keyframes spin{to{transform:rotate(360deg)}}
+#dumpInput{width:100%;box-sizing:border-box;min-height:160px;font:13px/1.45 ui-monospace,Menlo,monospace;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink)}
+.dumpwatch{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px}.dumplist{display:grid;gap:6px;max-height:420px;overflow:auto;margin-top:8px}.dumprow{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:14px}.dumprow input{margin-top:3px;width:18px;height:18px}.dumprow small{color:var(--muted)}
 .photobar{display:flex;align-items:center;gap:12px;width:100%;padding:12px 20px;border:0;border-top:1px solid var(--line);border-left:4px solid #7d4fd0;background:color-mix(in srgb,#7d4fd0 9%,transparent);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .photobar .ico{width:22px;height:22px;color:#7d4fd0;flex:0 0 auto}
 .photobar span{display:grid}
@@ -1663,6 +1665,17 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
         <p>Put your boss's rules here in plain words. After every safety sheet, AI checks the car against these. A clear match goes to <b>ARB: file claim</b>; everything else goes to <b>ARB: review</b>.</p>
         <textarea id="arbRulesInput" spellcheck="true" aria-label="ARB rules"></textarea>
         <div class="inlineactions" style="margin-top:10px"><button type="button" class="primary" id="saveArbRules">Save rules</button><button type="button" class="secondary" id="recheckArb">Re-check open ARB cars</button><span class="sub" id="arbRulesMeta"></span></div>
+       </div>
+      </section>
+      <section class="panel" id="dumpPanel" style="margin-top:16px">
+       <div class="panelhead"><h2>Data dump</h2></div>
+       <div class="settingrow rulesrow">
+        <h3>Paste a car list to fill in missing info</h3>
+        <p>Paste anything with cars in it: an inventory list, a spreadsheet, an email, 30+ cars at once. AI matches each car by VIN and fills in only what's <b>blank</b>: stock number, miles, color, trim, year, make, model. Nothing already filled in gets changed. You see every change before it saves.</p>
+        <textarea id="dumpInput" spellcheck="false" aria-label="Car list to match" placeholder="Paste the list here"></textarea>
+        <label class="dumpwatch"><input type="checkbox" id="dumpKeep" checked> Keep watching: if a car is added later with something missing, fill it from this list automatically</label>
+        <div class="inlineactions" style="margin-top:10px"><button type="button" class="primary" id="dumpGo">Read &amp; match</button><span class="sub" id="dumpMeta" role="status"></span></div>
+        <div id="dumpOut"></div>
        </div>
       </section>
      </section>
@@ -4981,6 +4994,98 @@ function openBriefing(){
     $("briefCopy").onclick = async () => { const t = $("briefText"); try { await navigator.clipboard.writeText(t.value); notify("Copied. Paste it in the chat."); } catch { t.focus(); t.select(); try { document.execCommand("copy"); notify("Copied. Paste it in the chat."); } catch { notify("Select the text and copy it."); } } }; }
   $("briefText").value = briefingText(); d.showModal();
 }
+/* ================= Data dump: paste a car list, fill blanks on matching cars, keep watching ================= */
+let dumpRows = [], dumpPlan = [], dumpSkip = [], dumpPending = [];
+const DUMP_FIELDS = [["stock", "Stock #"], ["mileage", "Miles"], ["extColor", "Color"], ["trim", "Trim"], ["year", "Year"], ["make", "Make"], ["model", "Model"]];
+const blankVal = v => v == null || v === "" || v === 0;
+const normTxt = t => String(t || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+async function dumpParse(text){
+  const lines = text.split(/\r?\n/), chunks = []; let cur = "";
+  for (const l of lines) { if ((cur + l).length > 9000 && cur) { chunks.push(cur); cur = ""; } cur += l + "\n"; }
+  if (cur.trim()) chunks.push(cur);
+  const raw = normTxt(text), out = [];
+  for (let i = 0; i < chunks.length; i++) {
+    setText("dumpMeta", `Reading part ${i + 1} of ${chunks.length}…`);
+    let r = null;
+    for (let n = 0; n < 3 && !r; n++) {
+      try { r = await sample.json(`Extract every vehicle from this dealership data (inventory list, spreadsheet rows or email). Copy values EXACTLY as written; never invent or guess.
+For each vehicle: vin (full 17-character VIN, or the partial VIN exactly as shown if only part is given), stock (stock number as written), year (number), make, model, trim, color (exterior), mileage (number).
+Use null for anything not shown for that vehicle.
+Data:
+<<<
+${chunks[i]}
+>>>
+Return ONLY JSON: {"cars": [{"vin": string|null, "stock": string|null, "year": number|null, "make": string|null, "model": string|null, "trim": string|null, "color": string|null, "mileage": number|null}]}`, {modelTier: "default"}); }
+      catch (e) { if (e && e.code === "rate_limited" && e.reason !== "usage_limit" && n < 2) { await new Promise(x => setTimeout(x, 2500)); continue; } throw e; }
+    }
+    for (const x of (r && Array.isArray(r.cars) ? r.cars : [])) {
+      const vin = normTxt(x.vin).replace(/[IOQ]/g, ""), stock = String(x.stock || "").trim();
+      /* only trust values that are really in the pasted text */
+      if (vin.length < 6 || !raw.includes(vin)) continue;
+      const row = {vin, stock: stock && raw.includes(normTxt(stock)) ? fmtStock(stock) : "", year: toNum(x.year) || null, make: str(x.make, 40) || "", model: str(x.model, 60) || "", trim: str(x.trim, 60) || "", extColor: str(x.color, 40) || "", mileage: toNum(x.mileage) && raw.includes(String(Math.round(toNum(x.mileage)))) ? Math.round(toNum(x.mileage)) : null};
+      if (!out.some(o => o.vin === row.vin)) out.push(row);
+    }
+  }
+  return out;
+}
+function dumpFind(row, list){
+  list = list || [...cars.values()];
+  if (row.vin.length === 17) { const c = list.find(c => c.vin === row.vin); if (c) return c; }
+  const m = list.filter(c => String(c.vin).endsWith(row.vin.slice(-Math.min(8, row.vin.length))));
+  return m.length === 1 ? m[0] : null;
+}
+function dumpChanges(c, row){ return DUMP_FIELDS.filter(([k]) => blankVal(c[k]) && !blankVal(row[k])).map(([k, l]) => ({k, l, v: row[k]})); }
+function renderDump(rows){
+  const box = $("dumpOut"); if (!box) return;
+  dumpPlan = []; let nomatch = 0;
+  for (const row of rows) { const c = dumpFind(row); if (!c) { nomatch++; continue; } const ch = dumpChanges(c, row); if (ch.length) dumpPlan.push({vin: c.vin, ch}); }
+  box.innerHTML = !rows.length ? `<p class="sub">No cars with a VIN found in that text.</p>` :
+    `<p class="sub">${plural(rows.length, "car")} read · ${plural(dumpPlan.length, "car")} on the board ${dumpPlan.length === 1 ? "has" : "have"} blanks to fill${nomatch ? ` · ${nomatch} not on the board` : ""}.</p>` +
+    (dumpPlan.length ? `<div class="dumplist">${dumpPlan.map((p, i) => { const c = cars.get(p.vin); return `<label class="dumprow"><input type="checkbox" data-dump="${i}" checked><span><b>${esc(carTitle(c))}</b> <small>…${esc(c.vin.slice(-6))}</small><br>${p.ch.map(x => `${esc(x.l)}: <b>${esc(x.k === "mileage" ? Number(x.v).toLocaleString() : x.v)}</b>`).join(" · ")}</span></label>`; }).join("")}</div>
+      <div class="inlineactions" style="margin-top:10px"><button type="button" class="primary" id="dumpApply">Fill in ${plural(dumpPlan.length, "car")}</button></div>` : "");
+  const ap = $("dumpApply"); if (ap) ap.onclick = dumpApply;
+}
+async function dumpApply(){
+  const pick = [...document.querySelectorAll("[data-dump]")].filter(x => x.checked).map(x => dumpPlan[+x.dataset.dump]).filter(Boolean);
+  const skip = [...document.querySelectorAll("[data-dump]")].filter(x => !x.checked).map(x => (dumpPlan[+x.dataset.dump] || {}).vin).filter(Boolean);
+  const btn = $("dumpApply"); btn.disabled = true; let n = 0;
+  for (const p of pick) {
+    const f = await freshCar(p.vin), patch = {}; for (const x of p.ch) if (blankVal(f[x.k])) patch[x.k] = x.v;
+    if (!Object.keys(patch).length) continue;
+    try { await touch(p.vin, patch); await addLog(p.vin, {kind: "note", title: "Filled in from data dump", text: p.ch.filter(x => x.k in patch).map(x => `${x.l}: ${x.v}`).join(" · ")}); n++; } catch (e) { notify(writeErr(e)); break; }
+  }
+  await dumpSave(skip);
+  notify(`Filled in ${plural(n, "car")}`); setText("dumpMeta", `Done ✓ ${plural(n, "car")} updated.${$("dumpKeep").checked ? " Watching for new cars from this list." : ""}`); $("dumpOut").innerHTML = "";
+}
+async function dumpGo(){
+  const t = $("dumpInput").value.trim(); if (t.length < 20) { setText("dumpMeta", "Paste the list first."); return; }
+  if (!(await ensureAI())) { setText("dumpMeta", aiWhy() || "AI isn't ready yet."); return; }
+  const btn = $("dumpGo"); btn.disabled = true;
+  try {
+    const rows = await dumpParse(t.slice(0, 200000));
+    setText("dumpMeta", `${plural(rows.length, "car")} found.`); dumpPending = rows; renderDump(rows);
+    if (rows.length && !dumpPlan.length) await dumpSave([]);
+  } catch (e) { setText("dumpMeta", aiErr(e)); }
+  finally { btn.disabled = false; }
+}
+async function dumpSave(skip){
+  if (!$("dumpKeep").checked || !dumpPending.length) return;
+  const keep = [...dumpPending, ...dumpRows.filter(o => !dumpPending.some(r => r.vin === o.vin))].slice(0, 1500);
+  try { await db.doc("meta/dataDump").set({rows: keep, skip: [...new Set([...dumpSkip, ...skip])].slice(0, 1500), at: Date.now(), by: ME()}); } catch (e) { notify(writeErr(e)); }
+  dumpPending = [];
+}
+/* Keep watching: fill blanks on any car that matches the saved list (stock number for a car checked in without one, etc.) */
+const dumpDone = new Set();
+async function dumpWatch(){
+  if (!db || !dumpRows.length || !live) return;
+  for (const c of cars.values()) {
+    if (c.archived || dumpDone.has(c.vin) || dumpSkip.includes(c.vin)) continue;
+    const row = dumpRows.find(r => (r.vin.length === 17 ? r.vin === c.vin : String(c.vin).endsWith(r.vin))); if (!row) continue;
+    const ch = dumpChanges(c, row); dumpDone.add(c.vin); if (!ch.length) continue;
+    const patch = Object.fromEntries(ch.map(x => [x.k, x.v]));
+    try { await touch(c.vin, patch); await addLog(c.vin, {kind: "note", title: "Filled in automatically from data dump", text: ch.map(x => `${x.l}: ${x.v}`).join(" · ")}, null, "dumpfill_" + ch.map(x => x.k).join("_")); } catch {}
+  }
+}
 /* ================= Upload: drop, paste or pick any document; AI sorts it to the right car ================= */
 let upItems = [], upSeq = 0;
 const UP_KIND = {purchase: "Purchase confirmation", checkin: "Check-in sheet", safety: "Safety sheet", other: "Not sure what this is"};
@@ -5117,6 +5222,7 @@ function puPasteRead(){
   puText = t; puFiles = []; puData = null; puFound = null; renderSheetFound(); tile("pu", "busy", "Reading the pasted email…");
   readPurchase().then(() => setText("puPasteStatus", puData ? "Done ✓ Check the details below." : "Couldn't find the car in that text. Check it's the purchase confirmation."));
 }
+$("dumpGo").onclick = dumpGo;
 $("puPasteBtn").addEventListener("click", () => { const b = $("puPasteBox"), open = b.hidden; b.hidden = !open; $("puPasteBtn").setAttribute("aria-expanded", String(open)); if (open) $("puPasteIn").focus(); });
 $("puPasteGo").addEventListener("click", puPasteRead);
 $("puPasteClear").addEventListener("click", () => { $("puPasteIn").value = ""; setText("puPasteStatus", ""); $("puPasteIn").focus(); });
@@ -5607,9 +5713,10 @@ const use = n => (window.claude && typeof window.claude.use === "function") ? wi
     on(db.collection("cars"), snap => {
       cars.clear(); for (const d of snap.docs) { const x = d.data(); cars.set(d.id, {...x, vin: x.vin || d.id}); }
       loaded = true; if (!(snap.metadata && snap.metadata.fromCache)) { live = true; subRetry = 0; clearTimeout(firstTimer); connBanner(""); }
-      renderAll(); syncTransport();
+      renderAll(); syncTransport(); setTimeout(dumpWatch, 2000);
     });
     on(db.doc("meta/reportSettings"), d => { const v = d.exists ? d.data() : null; applyRepSettings(v); if (!repEdit) renderAll(); });
+    on(db.doc("meta/dataDump"), d => { const v = d.exists ? d.data() : null; dumpRows = v && Array.isArray(v.rows) ? v.rows.filter(r => r && typeof r.vin === "string") : []; dumpSkip = v && Array.isArray(v.skip) ? v.skip : []; dumpDone.clear(); const m = $("dumpMeta"); if (m && v && !m.textContent) m.textContent = `Watching ${plural(dumpRows.length, "car")} from the last list (${fmtRel(v.at)}).`; setTimeout(dumpWatch, 1500); });
     on(db.doc("meta/arbRules"), d => { const v = d.exists ? d.data() : null; arbRules = v && typeof v.text === "string" ? {text: v.text, by: v.by || "", at: v.at || 0} : {text: "", by: "", at: 0}; if (view === "settings") renderArbRules(); });
     on(db.doc("meta/aiscan"), d => { const v = d.exists ? d.data() : null; if (v && v.items) { aiScan = {ts: v.ts || 0, items: v.items}; renderAll(); } });
     on(db.doc("meta/places"), d => {
