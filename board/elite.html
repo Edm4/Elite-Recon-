@@ -499,6 +499,8 @@ html[data-theme=dark] .chg.y{color:#f5c518}
 @media (max-width:640px){.napb{display:none}}
 .nonext{color:#c62828;font-weight:700;font-size:13px}
 .buybar{border-left-color:#d97706;background:color-mix(in srgb,#d97706 9%,transparent);cursor:default;flex-wrap:wrap}.buybar .bbico{color:#b45309;display:grid}.buybar .bbacts{margin-left:auto;display:flex;gap:10px;align-items:center}.buybar .bbacts .primary{min-height:40px}
+.pupaste{margin:-4px 0 12px}.pupaste #puPasteBtn{font-weight:600;color:var(--accent)}.pupaste textarea{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);resize:vertical;min-height:120px}
+.pupacts{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}.pupacts .primary{min-height:44px;padding:0 18px}
 .photobar{display:flex;align-items:center;gap:12px;width:100%;padding:12px 20px;border:0;border-top:1px solid var(--line);border-left:4px solid #7d4fd0;background:color-mix(in srgb,#7d4fd0 9%,transparent);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .photobar .ico{width:22px;height:22px;color:#7d4fd0;flex:0 0 auto}
 .photobar span{display:grid}
@@ -1675,6 +1677,9 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
      <label class="sheettile" id="ciTile"><span class="sticon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8" /></svg></span><span class="sttext"><b>Check-in sheet</b><small id="ciStatus">Or VIN sticker. Fills VIN, stock, miles, specs, notes</small></span><input id="ciSheetInput" type="file" accept="image/*" multiple></label>
      <label class="sheettile" id="sfTile"><span class="sticon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><span class="sttext"><b>Safety sheet</b><small id="sfStatus">Fills what needs work, brakes and tires</small></span><input id="sfSheetInput" type="file" accept="image/*" multiple></label>
     </div>
+    <div class="pupaste" id="puPaste"><button type="button" class="linkbtn" id="puPasteBtn" aria-expanded="false">Or paste the purchase confirmation email</button>
+     <div id="puPasteBox" hidden><textarea id="puPasteIn" rows="6" placeholder="Open the auction's purchase confirmation email, select all, copy, and paste it here. AI fills in the VIN, car, auction, price and the ARB clock." aria-label="Purchase confirmation email text"></textarea>
+     <div class="pupacts"><button type="button" id="puPasteGo" class="primary">Read it</button><button type="button" id="puPasteClear" class="linkbtn">Clear</button><span class="sub" id="puPasteStatus" role="status"></span></div></div></div>
     <div class="callout" id="sheetFound" hidden></div>
     <div class="vinbar">
      <div class="field"><label for="vinInput">VIN (17 characters)</label><input id="vinInput" type="text" value="" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter VIN"></div><label class="secondary vincam" id="vinCam" title="Take or choose a photo of the VIN"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="15" rx="2" /><path d="m8 6 2-3h4l2 3" /><circle cx="12" cy="13" r="3" /></svg><span>Photo</span><input id="vinCamInput" type="file" accept="image/*" aria-label="Photo of the VIN"></label><button type="button" id="decodeVin" class="secondary ai" data-preview-action><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -4803,8 +4808,18 @@ function cityOnly(v){
   return t.toLowerCase().replace(/\b([a-z])/g, m => m.toUpperCase()).slice(0, 40);
 }
 const transportLabel = p => { const c = p && (p.city || cityOnly(p.pickup) || cityOnly(p.location)); return c ? `In transport to Elite · from ${c}` : "In transport to Elite"; };
-let puFiles = [], puData = null, puSeq = 0;
-function purchaseRecord(p){ return {auction: p.auctionName || p.source || "", location: p.location || "", saleDate: p.saleDate || "", saleAt: p.saleAt || null, saleType: p.lane === "inlane" ? "In-lane" : "Online / Simulcast", price: p.price || null, entry: p.entry || "", workOrder: p.workOrder || "", pickup: p.pickup || "", city: p.city || "", announcements: p.announcements || "", ready: !!p.ready, at: Date.now(), by: ME()}; }
+let puFiles = [], puData = null, puSeq = 0, puText = "";
+function purchaseRecord(p){ return {auction: p.auctionName || p.source || "", location: p.location || "", saleDate: p.saleDate || "", saleAt: p.saleAt || null, saleType: p.lane === "inlane" ? "In-lane" : "Online / Simulcast", price: p.price || null, entry: p.entry || "", workOrder: p.workOrder || "", pickup: p.pickup || "", city: p.city || "", announcements: p.announcements || "", ready: !!p.ready, ...(p.emailText ? {emailText: p.emailText} : {}), at: Date.now(), by: ME()}; }
+/* Pasted email text: no photo needed, so it's fast and exact */
+async function readPurchaseText(text, onPhase){
+  const prompt = puPrompt(`This is the TEXT of the purchase confirmation email, copied and pasted (not a photo). Read values exactly as written:\n<<<\n${text.slice(0, 12000)}\n>>>`);
+  let last = null;
+  for (const [n, tier] of [[0, "default"], [1, "default"], [2, "complex"]]) {
+    try { if (n) onPhase && onPhase(`Checking it again (${n + 1} of 3)…`); const r = await sample.json(prompt, {modelTier: tier}); last = r; if (r && vinGood(r) && isoDay(r.saleDate)) return r; }
+    catch (e) { if (e && e.code === "rate_limited" && e.reason !== "usage_limit") { await new Promise(r => setTimeout(r, 2500)); continue; } if (n === 2 || !(e && e.code === "rate_limited")) { if (last) return last; throw e; } }
+  }
+  return last || {};
+}
 function mapAuction(name){
   const n = String(name || "").toLowerCase();
   if (!n) return "";
@@ -4832,12 +4847,12 @@ Rules:
 - Use null for anything not on the page. Never guess.
 Return ONLY JSON: {"vin": string|null, "year": number|null, "make": string|null, "model": string|null, "trim": string|null, "color": string|null, "mileage": number|null, "auctionName": string|null, "location": string|null, "lane": "online"|"inlane"|null, "saleDate": string|null, "saleTime": string|null, "price": number|null, "entry": string|null, "workOrder": string|null, "pickup": string|null, "pickupCity": string|null, "ready": boolean|null, "announcements": string|null}`;
 async function readPurchase(){
-  if (!puFiles.length) return;
+  if (!puFiles.length && !puText) return;
   const seq = ++puSeq;
   sheetBusy++; tile("pu", "busy", "Reading the purchase confirmation…");
   try {
     if (!(await ensureAI())) { tile("pu", "warn", (aiWhy() || "AI isn't ready yet. Try again in a few seconds.") + " Or fill it in by hand."); return; }
-    const r = await readFast(puFiles, n => puPrompt(puFiles.length > 1 ? `The ${n} images are pages of ONE document, in order.` : n >= 3 ? "Image 1 is the whole page. Images 2 and 3 are zoomed top and bottom halves of the SAME page; use them for small text." : "The image is the whole page."),
+    const r = puText ? await readPurchaseText(puText, ph => { if (seq === puSeq) tile("pu", "busy", ph); }) : await readFast(puFiles, n => puPrompt(puFiles.length > 1 ? `The ${n} images are pages of ONE document, in order.` : n >= 3 ? "Image 1 is the whole page. Images 2 and 3 are zoomed top and bottom halves of the SAME page; use them for small text." : "The image is the whole page."),
       r => vinGood(r) && !!isoDay(r.saleDate), ph => { if (seq === puSeq) tile("pu", "busy", ph); }, {onTry: (n, busy) => tile("pu", "busy", busy ? `AI is busy. Trying again (${n + 1} of 3)…` : `Reading again (try ${n + 1} of 3)…`)});
     if (seq !== puSeq) return;
     clearFilled("pu");
@@ -4848,7 +4863,7 @@ async function readPurchase(){
     if (specs) got.push("car details");
     const source = mapAuction(r.auctionName || r.location), saleDate = isoDay(r.saleDate);
     const ann = str(r.announcements, 600).trim();
-    puData = {source, saleAt: saleAtOf(saleDate, hhmm(r.saleTime)), auctionName: str(r.auctionName, 60), location: str(r.location, 80), lane: r.lane === "inlane" ? "inlane" : "online", saleDate, price: toNum(r.price), entry: str(r.entry, 20), workOrder: str(r.workOrder, 30), pickup: str(r.pickup, 80), city: cityOnly(r.pickupCity) || cityOnly(r.pickup) || cityOnly(r.location), ready: r.ready === true, announcements: ann};
+    puData = {source, saleAt: saleAtOf(saleDate, hhmm(r.saleTime)), auctionName: str(r.auctionName, 60), location: str(r.location, 80), lane: r.lane === "inlane" ? "inlane" : "online", saleDate, price: toNum(r.price), entry: str(r.entry, 20), workOrder: str(r.workOrder, 30), pickup: str(r.pickup, 80), city: cityOnly(r.pickupCity) || cityOnly(r.pickup) || cityOnly(r.location), ready: r.ready === true, announcements: ann, emailText: puText ? puText.slice(0, 6000) : ""};
     $("addType").value = "recon";
     if (source) { $("addArbSrc").value = source; got.push("auction"); }
     if (saleDate) { $("addSaleDate").value = saleDate; got.push("sale date"); } else if (source && source !== "Trade-in / no ARB") $("addSaleDate").value = "";
@@ -4969,7 +4984,18 @@ async function markReceived(vin){
     notify(x ? `Arrived. ARB closes ${fmtDl(x.dl)}` : "Marked arrived");
   } catch (e) { notify(writeErr(e)); }
 }
-$("puSheetInput").addEventListener("change", e => { const f = pickImages(e.target.files, 4); e.target.value = ""; if (!f.length) { tile("pu", "warn", "That file isn't a photo. Try again."); return; } tile("pu", "busy", "Got it. Starting…"); puFiles = f; puData = null; puFound = null; renderSheetFound(); readPurchase(); });
+function puPasteRead(){
+  const t = $("puPasteIn").value.trim();
+  if (t.length < 40) { setText("puPasteStatus", "Paste the whole email: it needs the VIN and the sale date."); $("puPasteIn").focus(); return; }
+  setText("puPasteStatus", "Reading… usually a few seconds.");
+  puText = t; puFiles = []; puData = null; puFound = null; renderSheetFound(); tile("pu", "busy", "Reading the pasted email…");
+  readPurchase().then(() => setText("puPasteStatus", puData ? "Done ✓ Check the details below." : "Couldn't find the car in that text. Check it's the purchase confirmation."));
+}
+$("puPasteBtn").addEventListener("click", () => { const b = $("puPasteBox"), open = b.hidden; b.hidden = !open; $("puPasteBtn").setAttribute("aria-expanded", String(open)); if (open) $("puPasteIn").focus(); });
+$("puPasteGo").addEventListener("click", puPasteRead);
+$("puPasteClear").addEventListener("click", () => { $("puPasteIn").value = ""; setText("puPasteStatus", ""); $("puPasteIn").focus(); });
+$("puPasteIn").addEventListener("paste", () => setTimeout(() => { if ($("puPasteIn").value.trim().length > 150) puPasteRead(); }, 50));
+$("puSheetInput").addEventListener("change", e => { const f = pickImages(e.target.files, 4); e.target.value = ""; if (!f.length) { tile("pu", "warn", "That file isn't a photo. Try again."); return; } tile("pu", "busy", "Got it. Starting…"); puFiles = f; puText = ""; puData = null; puFound = null; renderSheetFound(); readPurchase(); });
 
 $("saveArbRules").onclick = () => { if (!db) { notify("Sign in to save rules."); return; } saveArbRules(); };
 $("recheckArb").onclick = () => { if (!db) return; recheckArb(); };
@@ -5100,6 +5126,7 @@ function resetSheets(editing){ placeAiHint();
   $("sheetPick").hidden = editing; $("vehicleFormHint").hidden = editing; if ($("aiWaitHint")) $("aiWaitHint").hidden = editing;
   ciFiles = []; sfAdd = {files: [], report: null}; sheetSet = new Set(); ciFound = null; ciSeq++; sfSeq++; puSeq++; filled = {ci: new Map(), sf: new Map(), pu: new Map()}; ciConcerns = []; puFiles = []; puData = null; puFound = null; $("puSheetInput").value = ""; tile("pu", "", "Auction email or bill of sale. Fills VIN, car, auction and the ARB clock");
   $("ciSheetInput").value = ""; $("sfSheetInput").value = "";
+  puText = ""; if ($("puPasteIn")) { $("puPasteIn").value = ""; $("puPasteBox").hidden = true; $("puPasteBtn").setAttribute("aria-expanded", "false"); setText("puPasteStatus", ""); }
   tile("ci", "", "Or VIN sticker. Fills VIN, stock, miles, specs, notes");
   tile("sf", "", "Fills what needs work, brakes and tires");
   renderSheetFound();
