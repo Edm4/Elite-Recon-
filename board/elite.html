@@ -501,6 +501,12 @@ html[data-theme=dark] .chg.y{color:#f5c518}
 .buybar{border-left-color:#d97706;background:color-mix(in srgb,#d97706 9%,transparent);cursor:default;flex-wrap:wrap}.buybar .bbico{color:#b45309;display:grid}.buybar .bbacts{margin-left:auto;display:flex;gap:10px;align-items:center}.buybar .bbacts .primary{min-height:40px}
 .pupaste{margin:-4px 0 12px}.pupaste #puPasteBtn{font-weight:600;color:var(--accent)}.pupaste textarea{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);resize:vertical;min-height:120px}
 .pupacts{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px}.pupacts .primary{min-height:44px;padding:0 18px}
+.uptop{display:inline-flex;align-items:center;gap:6px}
+.updialog{width:min(640px,calc(100vw - 24px))}.updrop{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:26px 16px;border:2px dashed color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--accent) 5%,var(--white));cursor:pointer}.updrop .ico{width:28px;height:28px;color:var(--accent)}.updrop small{color:var(--muted)}.updrop.over{background:color-mix(in srgb,var(--accent) 14%,var(--white));border-color:var(--accent)}
+.uptextbox{margin:12px 0}.uptextbox summary{cursor:pointer;color:var(--accent);font-weight:600}.uptextbox textarea{width:100%;box-sizing:border-box;margin:8px 0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--white);color:var(--ink);min-height:110px}
+.uplist{display:grid;gap:8px;margin-top:8px}.upitem{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}.upitem img,.upth{width:52px;height:52px;object-fit:cover;border-radius:8px;background:var(--soft,#eef1f4);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--muted);flex:0 0 52px}
+.upinfo{flex:1 1 200px;min-width:0}.upinfo small{display:block;color:var(--muted);margin-top:2px}.upinfo .uperr{color:var(--red)}.upinfo .upok{color:var(--green);font-weight:600}.upitem .primary,.upitem .secondary{min-height:40px}.upitem.busy .upinfo small::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border:2px solid var(--accent);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}.uphow{margin-top:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
 .photobar{display:flex;align-items:center;gap:12px;width:100%;padding:12px 20px;border:0;border-top:1px solid var(--line);border-left:4px solid #7d4fd0;background:color-mix(in srgb,#7d4fd0 9%,transparent);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
 .photobar .ico{width:22px;height:22px;color:#7d4fd0;flex:0 0 auto}
 .photobar span{display:grid}
@@ -1113,7 +1119,7 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
      <div class="gsearch" id="gsearchWrap"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="gsearch" type="search" placeholder="Find a car, or type a job: 8526, VIN, fix BMW 540…" autocomplete="off" aria-label="Find a car or add a task"><div class="gsres" id="gsres" hidden></div></div><div class="topright"><button type="button" class="secondary gsbtn" id="gsbtn" aria-label="Find a car"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><span class="connection"><span class="dot" id="dot"></span><span id="connection">Connecting…</span></span><button type="button" id="themeToggle" class="secondary themebtn" aria-label="Toggle light or dark mode" title="Toggle light or dark mode"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
         <circle cx="12" cy="12" r="4" />
         <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2" />
-       </svg></button><button type="button" id="addTop" class="primary" data-open="vehicleDialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+       </svg></button><button type="button" id="upTop" class="secondary uptop" aria-label="Upload documents" title="Upload a purchase confirmation, check-in or safety sheet"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span class="addlbl">Upload</span></button><button type="button" id="addTop" class="primary" data-open="vehicleDialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 5v14M5 12h14" />
        </svg><span class="addlbl">Add vehicle</span></button></div>
     </header>
@@ -2058,7 +2064,17 @@ const reconStart = c => { const r = c && c.arb && c.arb.received, t = r ? new Da
 const reconDays = c => c.stage === "transport" || inTransit(c) ? 0 : Math.max(0, (Date.now() - reconStart(c)) / 864e5);
 const money = n => "$" + Math.round(n).toLocaleString();
 const AUTO_NEXT = {transport: "Mark arrived when it gets here", intake: "Get safety inspection", safety: "Finish safety inspection", safesmog: "Finish safety + smog", oilleak: "Find the oil leak", mech: "Finish approved repairs", parts: "Get parts ETA", hold: "", smog: "Smog test", body: "Finish body work", detail: "Full detail", photos: "Take listing photos", ready: "", sold: ""};
-const pctOf = c => { let p = STAGE_PCT[c.stage] ?? 0; const pr = c.progress || {}; if (p < 30 && pr.safety) p = Math.max(p, 30); return Math.max(0, p - issuePenalty(c)); };
+/* FAIL-SAFE: a recon car never reaches 100% / Showroom / Sold until safety and smog are checked off and no safety repair is open */
+function deliveryBlock(c){
+  if (!c || !isRecon(c)) return "";
+  const pr = c.progress || {}, miss = [];
+  if (!pr.safety) miss.push("safety");
+  if (!pr.smog || pr.smogFail) miss.push(pr.smogFail ? "smog (it failed)" : "smog");
+  const open = ((c.safety && c.safety.report && c.safety.report.needs) || []).filter(n => n && !n.done && !n.skipped).length;
+  if (open) miss.push(plural(open, "open safety repair"));
+  return miss.length ? `${miss.join(", ").replace(/, ([^,]*)$/, " and $1")} must be checked off first.` : "";
+}
+const pctOf = c => { let p = STAGE_PCT[c.stage] ?? 0; const pr = c.progress || {}; if (p < 30 && pr.safety) p = Math.max(p, 30); p = Math.max(0, p - issuePenalty(c)); if (p >= 96 && deliveryBlock(c)) p = 95; return p; };
 /* unfinished work knocks a little off % done: urgent issue -5, concern -3, open safety repair -2, at most -20 */
 const issuePenalty = c => { if (!c) return 0; let tk = []; try { tk = teamTasks.filter(t => !t.done && t.vin === c.vin); } catch {}
   const u = tk.filter(t => taskCls(t) === "p-red").length, rep = ((c.safety && c.safety.report && c.safety.report.needs) || []).filter(n => !(n && (n.done || n.skipped))).length;
@@ -2713,6 +2729,7 @@ function goTo(id){
 function concern(c){
   const f = [], add = (pts, msg, arb, go) => f.push({pts, msg, arb, go: go || "nextAction"});
   for (const a of carAlerts(c)) add(a.rank === 0 ? 100 : a.rank === 1 ? 70 : a.rank === 2 ? 55 : a.rank === 4 ? 25 + Math.max(0, 10 - arbInfo(c).dleft) * 2 : 40 + Math.min(20, (a.h || 0) / 6), a.msg, a.arb, a.arb ? "arbLine" : a.nonext ? "nextAction" : /^Overdue back/.test(a.msg) ? "offsiteBanner" : /^(Storage|Customs)/.test(a.msg) ? "programPanel" : "logUpdate");
+  if (isRecon(c) && DONE.includes(c.stage) && !c.archived) { const why = deliveryBlock(c); if (why) add(70, `In ${stageOf(c.stage).l} but ${why.replace(/ must be checked off first\.$/, "")} not checked off. Don't deliver until it is.`); }
   if (isRecon(c) && !DONE.includes(c.stage)) {
     const dr = (Date.now() - (c.createdAt || Date.now())) / 864e5;
     if (dr > RECON_MAX_DAYS) add(35 + Math.min(30, (dr - RECON_MAX_DAYS) * 5), `Day ${Math.floor(dr)} in recon, past the ${RECON_MAX_DAYS}-day max · ${money(dailyCost(c))}/day`);
@@ -2768,7 +2785,7 @@ Return ONLY JSON: {"cars": [{"vin": string, "value": number, "low": number, "hig
   finally { valuing = false; }
 }
 function renderAlerts(all){
-  const pool = all.filter(c => carAlerts(c).length || (isRecon(c) && !DONE.includes(c.stage)) || (!c.archived && issuePenalty(c) > 0));
+  const pool = all.filter(c => carAlerts(c).length || (isRecon(c) && !DONE.includes(c.stage)) || (!c.archived && issuePenalty(c) > 0) || (!c.archived && isRecon(c) && DONE.includes(c.stage) && deliveryBlock(c)));
   const arbKey = c => arbOpen(c) ? arbInfo(c).dl : Infinity;
   const rows = pool.map(c => ({c, ...concern(c)})).sort((a, b) => arbKey(a.c) - arbKey(b.c) || b.score - a.score);
   const need = rows.filter(r => r.score >= 20 || carAlerts(r.c).length), ok = rows.filter(r => !need.includes(r));
@@ -3624,6 +3641,7 @@ async function setStage(k, vinArg){
   actionBy = "";
   const vin = vinArg || openVin, c = cars.get(vin); if (!c || c.stage === k) return;
   const from = stageOf(c.stage).l, to = stageOf(k).l;
+  if (DONE.includes(k)) { const why = deliveryBlock(await freshCar(vin)); if (why) { notify(`Can't move to ${to} yet: ${why}`); if ($("stageSelect") && openVin === vin) $("stageSelect").value = c.stage; return; } }
   const prev = {stage: c.stage, stageSince: c.stageSince || c.createdAt || Date.now(), next: c.next || "", nextAuto: !!c.nextAuto};
   try { await touch(vin, stageMove(c, k)); await addLog(vin, {kind: "stage", title: `Stage: ${from} → ${to}`}); notifyUndo(`Moved to ${to}`, async () => { await touch(vin, prev); await addLog(vin, {kind: "stage", title: `Stage: ${to} → ${from} (undo)`}); }); }
   catch (e) { notify(writeErr(e)); }
@@ -3821,6 +3839,7 @@ async function saveVehicle(){
       if ((c[k] ?? "") !== (v ?? "")) { patch[k] = v; changed.push(k); }
     }
     const stage = $("stageInput").value, owner = $("ownerInput").value, mon = $("monitorsInput").value;
+    if (stage !== c.stage && DONE.includes(stage)) { const why = deliveryBlock(c); if (why) { notify(`Can't move to ${stageOf(stage).l} yet: ${why}`); return; } }
     if (stage !== c.stage) { patch.stage = stage; patch.stageSince = Date.now(); }
     if (owner !== (c.assignedTo || "")) patch.assignedTo = owner;
     if (mon !== (c.monitors || "")) patch.monitors = mon;
@@ -3858,6 +3877,7 @@ async function saveVehicle(){
   if (as) data.arb = {source: as, lane: (puData && puData.lane) || "online", ext: 0, readyLog: !!(puData && puData.ready), saleDate: $("addSaleDate").value || dayKey(Date.now()), saleAt: puData && puData.saleAt && puData.saleDate === $("addSaleDate").value ? puData.saleAt : null, received: transit ? "" : dayKey(Date.now()), deadline: "", status: "open", verify: false};
   if (puData) data.purchase = purchaseRecord(puData);
   if (transit && !data.location) data.location = transportLabel(puData);
+  if (DONE.includes($("stageInput").value) && isRecon(data)) { setDecode(`A recon car can't start in ${stageOf($("stageInput").value).l}: safety and smog must be checked off first. Pick an earlier stage.`, "err"); notify("Safety and smog must be checked off before Showroom."); return; }
   Object.assign(data, {stage: $("stageInput").value, assignedTo: $("ownerInput").value, monitors: $("monitorsInput").value, photos: [], aiDecoded: aiFilled, archived: false,
     createdAt: now, createdBy: ME(), stageSince: now, updatedAt: now, updatedBy: ME()});
   if (transit && (!data.stage || data.stage === "intake")) data.stage = "transport";
@@ -4578,6 +4598,8 @@ document.addEventListener("click", e => {
   if (t.closest("#locEditBtn")) { locEdit = !locEdit; renderLocations(); return; }
   const lsv = t.closest("[data-locsave]"); if (lsv) { saveLocEdit(lsv.dataset.locsave); return; }
   const quc = t.closest("[data-qucar]"); if (quc) { quOpen(quc.dataset.qucar, $("quickUpIn").value.trim()); return; }
+  if (t.closest("#upTop")) { openUpload(); return; }
+  { const g = t.closest("[data-upgo]"); if (g) { upGo(+g.dataset.upgo, g.dataset.upas); return; } const rt = t.closest("[data-upretry]"); if (rt) { const it = upItems.find(x => x.id === +rt.dataset.upretry); if (it) it.text || it.files.length ? upRead(it) : 0; return; } }
   if (t.closest("[data-buyhide]")) { try { localStorage.setItem("er.buyNudge", dayKey(Date.now())); } catch {} renderInventory(); return; }
   if (t.closest("[data-photos]")) { if (view !== "vehicles") navigate("vehicles"); $("filter").value = "photos"; renderInventory(); const r = $("results"); if (r) r.scrollIntoView({behavior: "smooth", block: "start"}); return; }
   if (t.closest("#aiScanBtn")) { runValues(false).then(() => runScan(false)); return; }
@@ -4959,6 +4981,110 @@ function openBriefing(){
     $("briefCopy").onclick = async () => { const t = $("briefText"); try { await navigator.clipboard.writeText(t.value); notify("Copied. Paste it in the chat."); } catch { t.focus(); t.select(); try { document.execCommand("copy"); notify("Copied. Paste it in the chat."); } catch { notify("Select the text and copy it."); } } }; }
   $("briefText").value = briefingText(); d.showModal();
 }
+/* ================= Upload: drop, paste or pick any document; AI sorts it to the right car ================= */
+let upItems = [], upSeq = 0;
+const UP_KIND = {purchase: "Purchase confirmation", checkin: "Check-in sheet", safety: "Safety sheet", other: "Not sure what this is"};
+function upDialog(){
+  let d = $("upDialog"); if (d) return d;
+  d = document.createElement("dialog"); d.id = "upDialog"; d.className = "dialog updialog";
+  d.innerHTML = `<div class="modalhead"><h2>Upload</h2><button type="button" class="quiet" data-close="upDialog" aria-label="Close">✕</button></div>
+    <div class="formbody">
+      <label class="updrop" id="upDrop"><input id="upFile" type="file" multiple accept="image/*,application/pdf" hidden>
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <b>Drop files here, paste a screenshot, or tap to choose</b><small>Purchase confirmations, check-in sheets, safety sheets. Photos or PDFs, several at once.</small></label>
+      <details class="uptextbox"><summary>Or paste email text</summary><textarea id="upText" rows="5" placeholder="Paste the whole purchase confirmation email here"></textarea><button type="button" class="primary" id="upTextGo">Read text</button></details>
+      <div class="uplist" id="upList" aria-live="polite"></div>
+      <p class="sub uphow">AI reads each one, finds the car by VIN or stock number and files it there. If the car isn't on the board yet, it starts a new car from that document. You check it before anything saves.</p>
+    </div>`;
+  document.body.append(d);
+  const drop = $("upDrop");
+  $("upFile").addEventListener("change", e => { const f = [...e.target.files]; e.target.value = ""; upAdd(f); });
+  ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+  drop.addEventListener("drop", e => upAdd([...(e.dataTransfer && e.dataTransfer.files || [])]));
+  d.addEventListener("paste", e => { if (e.target && e.target.id === "upText") return; const f = [...(e.clipboardData && e.clipboardData.files || [])]; if (f.length) { e.preventDefault(); upAdd(f); } else { const t = e.clipboardData && e.clipboardData.getData("text"); if (t && t.trim().length > 40) { e.preventDefault(); upAddText(t); } } });
+  $("upTextGo").onclick = () => { const t = $("upText").value.trim(); if (t.length < 40) { notify("Paste the whole email first."); return; } $("upText").value = ""; upAddText(t); };
+  return d;
+}
+function openUpload(files){ if (!db) { notify("Sign in to upload."); return; } const d = upDialog(); if (!d.open) d.showModal(); if (files && files.length) upAdd(files); renderUp(); }
+async function upAdd(files){
+  files = files.filter(f => isPdf(f) || isImg(f));
+  if (!files.length) { notify("Pick photos or PDFs."); return; }
+  const solo = files.length === 1;
+  for (const f of files.slice(0, 12)) {
+    const it = {id: ++upSeq, name: f.name || "Pasted image", files: [], text: "", st: "open", auto: solo, msg: isPdf(f) ? "Opening the PDF…" : "Reading…"};
+    upItems.unshift(it); renderUp();
+    try { it.files = isPdf(f) ? await pdfToImages(f, 4) : [f]; if (!it.files.length) throw new Error("empty"); it.thumb = URL.createObjectURL(it.files[0]); }
+    catch { it.st = "err"; it.msg = "Couldn't open that file."; renderUp(); continue; }
+    upRead(it);
+  }
+}
+function upAddText(t){ const it = {id: ++upSeq, name: "Pasted email", files: [], text: t.slice(0, 12000), st: "open", auto: true, msg: "Reading…"}; upItems.unshift(it); renderUp(); upRead(it); }
+async function upRead(it){
+  it.st = "busy"; it.msg = "Reading… about 10 seconds"; renderUp();
+  try {
+    if (!(await ensureAI())) throw {message: aiWhy() || "AI isn't ready yet. Try again in a few seconds."};
+    const ask = `You sort documents for a used-car dealership recon team. Identify this document and read who it belongs to.
+kind: "purchase" for an auction purchase confirmation, auction receipt or bill of sale; "checkin" for a check-in sheet, VIN plate or door-jamb sticker; "safety" for a safety / multi-point inspection sheet (brakes, tires, items marked OK / REC / needs work); otherwise "other".
+vin: the 17-character VIN exactly as printed, read character by character (VINs never contain I, O or Q), else null. stock: the dealership stock number if printed, else null. year, make, model: if printed.
+Use null for anything not on the page. Never guess.
+Return ONLY JSON: {"kind": string, "vin": string|null, "stock": string|null, "year": number|null, "make": string|null, "model": string|null}`;
+    let r = null;
+    for (let n = 0; n < 3 && !r; n++) {
+      try { r = it.text ? await sample.json(ask + `\n\nDocument text (pasted):\n<<<\n${it.text}\n>>>`, {modelTier: "default"})
+                        : await sample.json(ask + `\n${it.files.length > 1 ? `The ${it.files.length} images are pages of ONE document.` : "The image is the whole page."}`, {modelTier: "default", images: await Promise.all(it.files.slice(0, 3).map(f => shrink(f, 1800, 0.88)))}); }
+      catch (e) { if (e && e.code === "rate_limited" && e.reason !== "usage_limit" && n < 2) { await new Promise(x => setTimeout(x, 2500)); continue; } throw e; }
+    }
+    it.kind = ["purchase", "checkin", "safety"].includes(r && r.kind) ? r.kind : "other";
+    it.vin = cleanVin(r && r.vin); it.stock = str(r && r.stock, 20) || ""; it.desc = [r && r.year, r && r.make, r && r.model].filter(Boolean).join(" ");
+    it.car = upMatch(it); it.st = "ready"; it.msg = "";
+  } catch (e) { it.st = "err"; it.msg = e && e.code ? aiErr(e) : (e && e.message) || "Couldn't read it."; }
+  renderUp();
+  if (it.auto && it.st === "ready" && it.kind !== "other") upGo(it.id);
+}
+function upMatch(it){
+  const all = [...cars.values()];
+  if (it.vin.length === 17) { const c = all.find(c => c.vin === it.vin); if (c) return c.vin; }
+  if (it.vin.length >= 8) { const tail = it.vin.slice(-8), c = all.filter(c => String(c.vin).endsWith(tail)); if (c.length === 1) return c[0].vin; }
+  if (it.stock) { const c = all.filter(c => c.stock && stockKey(c.stock) === stockKey(it.stock)); if (c.length === 1) return c[0].vin; }
+  return "";
+}
+function renderUp(){
+  const box = $("upList"); if (!box) return;
+  box.innerHTML = upItems.map(it => { const c = it.car && cars.get(it.car);
+    const what = it.st === "ready" ? `<b>${esc(UP_KIND[it.kind])}</b>${c ? ` · ${stockTag(c)} ${esc(carTitle(c))}${c.archived ? " (archived)" : ""}` : it.vin || it.desc ? ` · not on the board yet${it.desc ? ": " + esc(it.desc) : ""}${it.vin ? ` · VIN …${esc(it.vin.slice(-6))}` : ""}` : ""}` : `<b>${esc(it.name)}</b>`;
+    const act = it.st !== "ready" ? "" : it.kind === "other" ? `<button type="button" class="secondary small" data-upgo="${it.id}" data-upas="checkin">Start a new car from it</button>`
+      : c ? `<button type="button" class="primary small" data-upgo="${it.id}">${it.kind === "safety" ? "Review &amp; save to this car" : it.kind === "purchase" ? "Add purchase info to this car" : "Save to this car"}</button>`
+      : `<button type="button" class="primary small" data-upgo="${it.id}">Add this car</button>`;
+    return `<div class="upitem ${it.st}">${it.thumb ? `<img src="${it.thumb}" alt="">` : `<span class="upth">${it.text ? "TXT" : "…"}</span>`}<div class="upinfo"><div>${what}</div>${it.msg ? `<small class="${it.st === "err" ? "uperr" : ""}">${esc(it.msg)}</small>` : ""}${it.done ? `<small class="upok">✓ ${esc(it.done)}</small>` : ""}</div>${it.done ? "" : act}${it.st === "err" ? `<button type="button" class="linkbtn" data-upretry="${it.id}">Try again</button>` : ""}</div>`; }).join("");
+}
+async function upGo(id, as){
+  const it = upItems.find(x => x.id === id); if (!it) return;
+  const kind = as || it.kind, c = it.car && cars.get(it.car);
+  const close = () => { const d = $("upDialog"); if (d && d.open) d.close(); };
+  if (c && kind === "safety") {
+    close(); openCar(c.vin);
+    setTimeout(() => { openSafety(); sfFiles = it.files.map(f => ({file: f, url: URL.createObjectURL(f)})); renderSfPreview(); runSafetyScan(); }, 350);
+    it.done = "Opened on the car for review"; return;
+  }
+  if (c && kind === "checkin") {
+    try { await saveDocs(c.vin, "checkin", it.files); const patch = {}; if (!c.stock && it.stock) patch.stock = it.stock; if (Object.keys(patch).length) await touch(c.vin, patch); it.done = "Saved to " + carTitle(c); notify("Check-in sheet saved to " + carTitle(c)); renderUp(); } catch (e) { notify(writeErr(e)); }
+    return;
+  }
+  /* purchase on an existing car, or any document for a car that isn't on the board yet: Add vehicle reads it; saving updates the car if it already exists */
+  close(); openVehicleDialog("add");
+  setTimeout(() => {
+    if (it.text) { $("puPasteBox").hidden = false; $("puPasteBtn").setAttribute("aria-expanded", "true"); $("puPasteIn").value = it.text; puPasteRead(); }
+    else if (kind === "purchase") { puFiles = it.files.slice(); puText = ""; puData = null; puFound = null; renderSheetFound(); readPurchase(); }
+    else if (kind === "safety") { sfAdd = {files: it.files.slice(), report: null}; renderSheetFound(); readSafetyAdd(); }
+    else { ciFiles = it.files.slice(); ciFound = null; renderSheetFound(); readCheckinSheet(); }
+  }, 60);
+  it.done = c ? "Opened in Add vehicle. Saving updates " + carTitle(c) : "Opened in Add vehicle";
+}
+/* Drop files anywhere, or paste a screenshot anywhere, to upload */
+document.addEventListener("dragover", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files") && !document.querySelector("dialog[open]")) e.preventDefault(); });
+document.addEventListener("drop", e => { if (document.querySelector("dialog[open]")) return; const f = [...(e.dataTransfer && e.dataTransfer.files || [])]; if (f.length) { e.preventDefault(); openUpload(f); } });
+document.addEventListener("paste", e => { if (document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA)$/.test((e.target && e.target.tagName) || "")) return; const f = [...(e.clipboardData && e.clipboardData.files || [])].filter(x => isImg(x) || isPdf(x)); if (f.length) { e.preventDefault(); openUpload(f); } });
 /* In transport stage: bought (ARB clock running) but not here yet. Moves itself in and out. */
 const stageSyncing = new Set();
 function syncTransport(){
