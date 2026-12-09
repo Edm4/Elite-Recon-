@@ -1671,18 +1671,18 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
      </svg></button>
    </div>
    <div class="formbody">
-    <div class="hint" id="vehicleFormHint">Snap the purchase confirmation, check-in or safety sheet and AI fills everything in. Or just type the VIN.</div>
+    <div class="hint" id="vehicleFormHint">Snap a photo or pick a PDF of the purchase confirmation, check-in or safety sheet and AI fills everything in. Or just type the VIN.</div>
     <div class="sheetpick" id="sheetPick">
-     <label class="sheettile" id="puTile"><span class="sticon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h13l5 5v5H3z"/><path d="M7 7V4h6v3M7 17v3m10-3v3M8 12h5"/></svg></span><span class="sttext"><b>Purchase confirmation</b><small id="puStatus">Auction email or bill of sale. Fills VIN, car, auction and the ARB clock</small></span><input id="puSheetInput" type="file" accept="image/*" multiple></label>
-     <label class="sheettile" id="ciTile"><span class="sticon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8" /></svg></span><span class="sttext"><b>Check-in sheet</b><small id="ciStatus">Or VIN sticker. Fills VIN, stock, miles, specs, notes</small></span><input id="ciSheetInput" type="file" accept="image/*" multiple></label>
-     <label class="sheettile" id="sfTile"><span class="sticon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><span class="sttext"><b>Safety sheet</b><small id="sfStatus">Fills what needs work, brakes and tires</small></span><input id="sfSheetInput" type="file" accept="image/*" multiple></label>
+     <label class="sheettile" id="puTile"><span class="sticon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h13l5 5v5H3z"/><path d="M7 7V4h6v3M7 17v3m10-3v3M8 12h5"/></svg></span><span class="sttext"><b>Purchase confirmation</b><small id="puStatus">Auction email or bill of sale. Fills VIN, car, auction and the ARB clock</small></span><input id="puSheetInput" type="file" accept="image/*,application/pdf" multiple></label>
+     <label class="sheettile" id="ciTile"><span class="sticon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8" /></svg></span><span class="sttext"><b>Check-in sheet</b><small id="ciStatus">Or VIN sticker. Fills VIN, stock, miles, specs, notes</small></span><input id="ciSheetInput" type="file" accept="image/*,application/pdf" multiple></label>
+     <label class="sheettile" id="sfTile"><span class="sticon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></span><span class="sttext"><b>Safety sheet</b><small id="sfStatus">Fills what needs work, brakes and tires</small></span><input id="sfSheetInput" type="file" accept="image/*,application/pdf" multiple></label>
     </div>
     <div class="pupaste" id="puPaste"><button type="button" class="linkbtn" id="puPasteBtn" aria-expanded="false">Or paste the purchase confirmation email</button>
      <div id="puPasteBox" hidden><textarea id="puPasteIn" rows="6" placeholder="Open the auction's purchase confirmation email, select all, copy, and paste it here. AI fills in the VIN, car, auction, price and the ARB clock." aria-label="Purchase confirmation email text"></textarea>
      <div class="pupacts"><button type="button" id="puPasteGo" class="primary">Read it</button><button type="button" id="puPasteClear" class="linkbtn">Clear</button><span class="sub" id="puPasteStatus" role="status"></span></div></div></div>
     <div class="callout" id="sheetFound" hidden></div>
     <div class="vinbar">
-     <div class="field"><label for="vinInput">VIN (17 characters)</label><input id="vinInput" type="text" value="" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter VIN"></div><label class="secondary vincam" id="vinCam" title="Take or choose a photo of the VIN"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="15" rx="2" /><path d="m8 6 2-3h4l2 3" /><circle cx="12" cy="13" r="3" /></svg><span>Photo</span><input id="vinCamInput" type="file" accept="image/*" aria-label="Photo of the VIN"></label><button type="button" id="decodeVin" class="secondary ai" data-preview-action><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+     <div class="field"><label for="vinInput">VIN (17 characters)</label><input id="vinInput" type="text" value="" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Enter VIN"></div><label class="secondary vincam" id="vinCam" title="Take or choose a photo of the VIN"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="15" rx="2" /><path d="m8 6 2-3h4l2 3" /><circle cx="12" cy="13" r="3" /></svg><span>Photo</span><input id="vinCamInput" type="file" accept="image/*,application/pdf" aria-label="Photo of the VIN"></label><button type="button" id="decodeVin" class="secondary ai" data-preview-action><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
        <path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2ZM20 2v4m-2-2h4" />
       </svg>Decode VIN</button>
     </div>
@@ -1697,7 +1697,7 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
      <div class="field" id="addRecvField" hidden><label for="addRecv">Is the car here?</label><select id="addRecv"><option value="here">Here now (received today)</option><option value="transit">Not here yet (in transit)</option></select></div>
      <div class="field"><label for="monitorsInput">Smog monitors set?</label><select id="monitorsInput"><option value="">Not checked</option><option value="yes">Yes, all set</option><option value="no">No, not set</option></select></div>
     </div>
-    <div class="field" id="addPhotoStep" hidden><label for="addPhotoInput" class="phototile"><span class="sticon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="3"/></svg></span><span class="sttext"><b>Add car photos</b><small>Front ¾, interior, odometer, any damage</small></span></label><input id="addPhotoInput" type="file" accept="image/*" multiple><div class="thumbs" id="addPhotoThumbs"></div></div>
+    <div class="field" id="addPhotoStep" hidden><label for="addPhotoInput" class="phototile"><span class="sticon"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="15" rx="2"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="3"/></svg></span><span class="sttext"><b>Add car photos</b><small>Front ¾, interior, odometer, any damage</small></span></label><input id="addPhotoInput" type="file" accept="image/*,application/pdf" multiple><div class="thumbs" id="addPhotoThumbs"></div></div>
     <div class="field"><label for="checkinConcerns">Problems you noticed <span class="opt">optional</span></label><textarea id="checkinConcerns" rows="2" placeholder="Anything you noticed, e.g. right rear bumper needs PDR, low coolant, check engine light on"></textarea></div><details class="moredetails" id="moreDetails"><summary>Vehicle details <span>filled in from the VIN, open to check or edit</span></summary><div class="formgrid">
      <div class="field"><label for="yearInput">Year</label><input id="yearInput" type="text" value=""></div>
      <div class="field"><label for="makeInput">Make</label><input id="makeInput" type="text" value=""></div>
@@ -1748,7 +1748,7 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
     <div class="callout"><b>VIN and check-in scanner</b>
      <p>Upload a photo of a VIN plate or check-in document. AI will extract VIN, mileage, color and stock number for review.</p>
     </div>
-    <div class="field"><label for="vinPhotoInput">VIN or check-in image</label><input id="vinPhotoInput" type="file" value="" accept="image/*"></div>
+    <div class="field"><label for="vinPhotoInput">VIN or check-in image</label><input id="vinPhotoInput" type="file" value="" accept="image/*,application/pdf"></div>
     <div id="vinScanPreview" class="photobox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
       <rect x="3" y="6" width="18" height="15" rx="2" />
       <path d="m8 6 2-3h4l2 3" />
@@ -1825,7 +1825,7 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
     <div class="callout"><b>AI safety-sheet reader</b>
      <p>Review every extracted row and verify recommendations, measurements and technician notes against the original sheet. Unreadable values must stay unconfirmed.</p>
     </div>
-    <div class="field"><label for="safetyPhotoInput">Safety sheet image</label><input id="safetyPhotoInput" type="file" value="" accept="image/*" multiple></div>
+    <div class="field"><label for="safetyPhotoInput">Safety sheet image</label><input id="safetyPhotoInput" type="file" value="" accept="image/*,application/pdf" multiple></div>
     <div class="photobox" id="safetyScanPreview"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8m-8 4h8" />
      </svg>
@@ -1902,7 +1902,7 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
      </svg></button>
    </div>
    <div class="formbody">
-    <div class="field"><label for="vehiclePhotoInput">Vehicle photos</label><input id="vehiclePhotoInput" type="file" value="" accept="image/*" multiple></div>
+    <div class="field"><label for="vehiclePhotoInput">Vehicle photos</label><input id="vehiclePhotoInput" type="file" value="" accept="image/*,application/pdf" multiple></div>
     <div class="field"><label for="photoCaption">Photo notes</label><textarea id="photoCaption" placeholder="What does this photo show?"></textarea></div>
     <div class="photobox" id="vehicleUploadPreview"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
       <rect x="3" y="6" width="18" height="15" rx="2" />
@@ -4675,11 +4675,11 @@ $("monAllReady").onclick = () => { Object.values(MON).forEach(id => $(id).value 
 $("vinInput").addEventListener("input", onVinInput);
 $("vinInput").addEventListener("paste", () => setTimeout(onVinInput, 0));
 $("decodeVin").onclick = () => { lastDecoded = ""; onVinInput(); };
-$("addPhotoInput").addEventListener("change", e => { for (const f of e.target.files) if (f.type.startsWith("image/")) addPhotos.push({file: f, url: URL.createObjectURL(f)}); e.target.value = ""; renderAddThumbs(); });
+$("addPhotoInput").addEventListener("change", async e => { const files = [...e.target.files]; e.target.value = ""; for (const f of await expandFiles(files, 20)) addPhotos.push({file: f, url: URL.createObjectURL(f)}); renderAddThumbs(); });
 $("saveVehicle").onclick = saveVehicle;
 $("stockInput").addEventListener("blur", e => { const v = fmtStock(e.target.value); if (v !== e.target.value) e.target.value = v; });
-$("vinPhotoInput").addEventListener("change", e => {
-  const f = e.target.files[0]; if (!f) return; scanFile = f; scanResult = null; $("vinScanResult").innerHTML = ""; setText("runVinScan", "Extract information");
+$("vinPhotoInput").addEventListener("change", async e => {
+  const f = (await expandFiles(e.target.files, 1))[0]; if (!f) { setText("vinScanStatus", "That file isn't a photo or PDF."); return; } scanFile = f; scanResult = null; $("vinScanResult").innerHTML = ""; setText("runVinScan", "Extract information");
   $("vinScanPreview").className = ""; $("vinScanPreview").innerHTML = `<img class="sheetthumb" src="${URL.createObjectURL(f)}" alt="">`;
   setText("vinScanStatus", "Ready. Tap Extract information."); if (aiOn()) runVinScan();
 });
@@ -4995,7 +4995,7 @@ $("puPasteBtn").addEventListener("click", () => { const b = $("puPasteBox"), ope
 $("puPasteGo").addEventListener("click", puPasteRead);
 $("puPasteClear").addEventListener("click", () => { $("puPasteIn").value = ""; setText("puPasteStatus", ""); $("puPasteIn").focus(); });
 $("puPasteIn").addEventListener("paste", () => setTimeout(() => { if ($("puPasteIn").value.trim().length > 150) puPasteRead(); }, 50));
-$("puSheetInput").addEventListener("change", e => { const f = pickImages(e.target.files, 4); e.target.value = ""; if (!f.length) { tile("pu", "warn", "That file isn't a photo. Try again."); return; } tile("pu", "busy", "Got it. Starting…"); puFiles = f; puText = ""; puData = null; puFound = null; renderSheetFound(); readPurchase(); });
+$("puSheetInput").addEventListener("change", async e => { const files = [...e.target.files]; e.target.value = ""; if (hasPdf(files)) tile("pu", "busy", "Opening the PDF…"); const f = await expandFiles(files, 4); if (!f.length) { tile("pu", "warn", "That file isn't a photo or PDF. Try again."); return; } tile("pu", "busy", "Got it. Starting…"); puFiles = f; puText = ""; puData = null; puFound = null; renderSheetFound(); readPurchase(); });
 
 $("saveArbRules").onclick = () => { if (!db) { notify("Sign in to save rules."); return; } saveArbRules(); };
 $("recheckArb").onclick = () => { if (!db) return; recheckArb(); };
@@ -5006,8 +5006,9 @@ $("addArbSrc").addEventListener("change", syncArbFields);
 /* ----- VIN from a photo (windshield plate, door sticker, barcode label) ----- */
 let vinCamSeq = 0;
 $("vinCamInput").addEventListener("change", async e => {
-  const f = [...(e.target.files || [])].find(isImg); e.target.value = "";
-  if (!f) { setDecode("That file isn't a photo. Pick a picture of the VIN.", "err"); return; }
+  const files = [...(e.target.files || [])]; e.target.value = ""; if (hasPdf(files)) setDecode("Opening the PDF…");
+  const f = (await expandFiles(files, 1))[0];
+  if (!f) { setDecode("That file isn't a photo or PDF. Pick a picture of the VIN.", "err"); return; }
   const seq = ++vinCamSeq, cam = $("vinCam");
   cam.classList.add("busy"); sheetBusy++; setDecode("Got the photo. Reading the VIN… give it about 10 seconds."); $("vinDecodeStatus").scrollIntoView({block: "nearest", behavior: "smooth"});
   try {
@@ -5150,6 +5151,38 @@ function renderSheetFound(){
 }
 const isImg = f => !!f && (!f.type || f.type.startsWith("image/") || /\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name || ""));
 function pickImages(list, max){ return [...(list || [])].filter(isImg).slice(0, max); }
+/* PDFs: each page becomes a sharp JPEG, so AI and the photo gallery treat it like a photo */
+const isPdf = f => !!f && (f.type === "application/pdf" || /\.pdf$/i.test(f.name || ""));
+let pdfLib = null;
+function loadPdfJs(){
+  if (pdfLib) return pdfLib;
+  pdfLib = new Promise((ok, bad) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    sc.onload = () => { try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"; ok(window.pdfjsLib); } catch (e) { bad(e); } };
+    sc.onerror = () => { pdfLib = null; bad(new Error("Couldn't open PDFs right now. Check the connection.")); }; document.head.appendChild(sc); });
+  return pdfLib;
+}
+async function pdfToImages(file, maxPages){
+  const lib = await loadPdfJs(), doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise, out = [];
+  for (let n = 1; n <= Math.min(doc.numPages, maxPages); n++) {
+    const page = await doc.getPage(n), v1 = page.getViewport({scale: 1}), scale = Math.min(4, 2200 / Math.max(v1.width, v1.height)), vp = page.getViewport({scale});
+    const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+    const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({canvasContext: ctx, viewport: vp}).promise;
+    const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.92)); cv.width = cv.height = 0;
+    if (blob) out.push(new File([blob], `${(file.name || "document").replace(/\.pdf$/i, "")}-p${n}.jpg`, {type: "image/jpeg"}));
+  }
+  try { doc.destroy(); } catch {}
+  return out;
+}
+/* Photos pass through; PDFs turn into page images. Max total images. */
+async function expandFiles(list, max){
+  const out = [];
+  for (const f of [...(list || [])]) { if (out.length >= max) break;
+    if (isPdf(f)) { try { out.push(...(await pdfToImages(f, max - out.length))); } catch (e) { notify(e && e.message ? e.message : "That PDF couldn't be opened."); } }
+    else if (isImg(f)) out.push(f); }
+  return out.slice(0, max);
+}
+const hasPdf = list => [...(list || [])].some(isPdf);
 
 async function readCheckinSheet(){
   if (!ciFiles.length) return;
@@ -5232,8 +5265,8 @@ async function saveAddSafety(vin, sf, car){
   if (r && car) arbAdvise(vin, {...car, vin, safety: {report: r}});
 }
 
-$("ciSheetInput").addEventListener("change", e => { const f = pickImages(e.target.files, 4); e.target.value = ""; if (!f.length) { tile("ci", "warn", "That file isn't a photo. Try again."); return; } tile("ci", "busy", "Got it. Starting…"); ciFiles = f; ciFound = null; renderSheetFound(); readCheckinSheet(); });
-$("sfSheetInput").addEventListener("change", e => { const f = pickImages(e.target.files, 4); e.target.value = ""; if (!f.length) { tile("sf", "warn", "That file isn't a photo. Try again."); return; } tile("sf", "busy", "Got it. Starting…"); sfAdd = {files: f, report: null}; renderSheetFound(); readSafetyAdd(); });
+$("ciSheetInput").addEventListener("change", async e => { const files = [...e.target.files]; e.target.value = ""; if (hasPdf(files)) tile("ci", "busy", "Opening the PDF…"); const f = await expandFiles(files, 4); if (!f.length) { tile("ci", "warn", "That file isn't a photo or PDF. Try again."); return; } tile("ci", "busy", "Got it. Starting…"); ciFiles = f; ciFound = null; renderSheetFound(); readCheckinSheet(); });
+$("sfSheetInput").addEventListener("change", async e => { const files = [...e.target.files]; e.target.value = ""; if (hasPdf(files)) tile("sf", "busy", "Opening the PDF…"); const f = await expandFiles(files, 4); if (!f.length) { tile("sf", "warn", "That file isn't a photo or PDF. Try again."); return; } tile("sf", "busy", "Got it. Starting…"); sfAdd = {files: f, report: null}; renderSheetFound(); readSafetyAdd(); });
 
 $("saveLog").onclick = saveLog;
 $("logNone").onclick = () => setNothingToDo(openVin);
@@ -5243,14 +5276,14 @@ $("quickPlaces").addEventListener("click", e => { const b = e.target.closest("[d
 $("moveDestination").addEventListener("input", () => $("quickPlaces").querySelectorAll(".qp").forEach(x => x.classList.toggle("on", x.dataset.qp === $("moveDestination").value)));
 $("saveReturn").onclick = saveReturn;
 $("saveMonitors").onclick = saveMonitors;
-$("vehiclePhotoInput").addEventListener("change", e => { for (const f of e.target.files) if (f.type.startsWith("image/")) photoPending.push({file: f, url: URL.createObjectURL(f)}); e.target.value = ""; renderPhotoPending(); });
+$("vehiclePhotoInput").addEventListener("change", async e => { const files = [...e.target.files]; e.target.value = ""; for (const f of await expandFiles(files, 20)) photoPending.push({file: f, url: URL.createObjectURL(f)}); renderPhotoPending(); });
 $("savePhotos").onclick = savePhotosFromDialog;
 $("viewerZoom").onclick = () => { const z = $("viewerBody").classList.toggle("zoom"); setText("viewerZoom", z ? "Fit to screen" : "Zoom in"); };
 $("viewerCover").onclick = viewerCover;
 $("viewerDelete").onclick = () => viewerDelete();
-$("safetyPhotoInput").addEventListener("change", e => {
-  for (const f of e.target.files) if (f.type.startsWith("image/") && sfFiles.length < 4) sfFiles.push({file: f, url: URL.createObjectURL(f)});
-  e.target.value = ""; sfReport = null; $("safetyReview").innerHTML = ""; renderSfPreview();
+$("safetyPhotoInput").addEventListener("change", async e => {
+  const files = [...e.target.files]; e.target.value = ""; if (hasPdf(files)) setText("safetyScanStatus", "Opening the PDF…");
+  for (const f of await expandFiles(files, 4 - sfFiles.length)) sfFiles.push({file: f, url: URL.createObjectURL(f)}); sfReport = null; $("safetyReview").innerHTML = ""; renderSfPreview();
   setText("safetyScanStatus", aiOn() ? "Ready. Tap Read safety sheet." : "Ready to save.");
 });
 $("runSafetyScan").onclick = runSafetyScan;
