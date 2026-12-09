@@ -2087,7 +2087,7 @@ function deliveryBlock(c){
   if (open) miss.push(plural(open, "open safety repair"));
   return miss.length ? `${miss.join(", ").replace(/, ([^,]*)$/, " and $1")} must be checked off first.` : "";
 }
-const pctOf = c => { let p = STAGE_PCT[c.stage] ?? 0; const pr = c.progress || {}; if (p < 30 && pr.safety) p = Math.max(p, 30); p = Math.max(0, p - issuePenalty(c)); if (p >= 96 && deliveryBlock(c)) p = 95; return p; };
+const pctOf = c => { let p = STAGE_PCT[c.stage === "hold" && c.holdFrom && c.holdFrom !== "hold" ? c.holdFrom : c.stage] ?? 0; const pr = c.progress || {}; if (p < 30 && pr.safety) p = Math.max(p, 30); p = Math.max(0, p - issuePenalty(c)); if (p >= 96 && deliveryBlock(c)) p = 95; return p; };
 /* unfinished work knocks a little off % done: urgent issue -5, concern -3, open safety repair -2, at most -20 */
 const issuePenalty = c => { if (!c) return 0; let tk = []; try { tk = teamTasks.filter(t => !t.done && t.vin === c.vin); } catch {}
   const u = tk.filter(t => taskCls(t) === "p-red").length, rep = ((c.safety && c.safety.report && c.safety.report.needs) || []).filter(n => !(n && (n.done || n.skipped))).length;
@@ -3655,7 +3655,7 @@ async function setStage(k, vinArg){
   const vin = vinArg || openVin, c = cars.get(vin); if (!c || c.stage === k) return;
   const from = stageOf(c.stage).l, to = stageOf(k).l;
   if (DONE.includes(k)) { const why = deliveryBlock(await freshCar(vin)); if (why) { notify(`Can't move to ${to} yet: ${why}`); if ($("stageSelect") && openVin === vin) $("stageSelect").value = c.stage; return; } }
-  const prev = {stage: c.stage, stageSince: c.stageSince || c.createdAt || Date.now(), next: c.next || "", nextAuto: !!c.nextAuto};
+  const prev = {stage: c.stage, stageSince: c.stageSince || c.createdAt || Date.now(), next: c.next || "", nextAuto: !!c.nextAuto, holdFrom: c.holdFrom || ""};
   try { await touch(vin, stageMove(c, k)); await addLog(vin, {kind: "stage", title: `Stage: ${from} → ${to}`}); notifyUndo(`Moved to ${to}`, async () => { await touch(vin, prev); await addLog(vin, {kind: "stage", title: `Stage: ${to} → ${from} (undo)`}); }); }
   catch (e) { notify(writeErr(e)); }
 }
@@ -3853,7 +3853,7 @@ async function saveVehicle(){
     }
     const stage = $("stageInput").value, owner = $("ownerInput").value, mon = $("monitorsInput").value;
     if (stage !== c.stage && DONE.includes(stage)) { const why = deliveryBlock(c); if (why) { notify(`Can't move to ${stageOf(stage).l} yet: ${why}`); return; } }
-    if (stage !== c.stage) { patch.stage = stage; patch.stageSince = Date.now(); }
+    if (stage !== c.stage) { patch.stage = stage; patch.stageSince = Date.now(); if (stage === "hold") patch.holdFrom = c.stage; }
     if (owner !== (c.assignedTo || "")) patch.assignedTo = owner;
     if (mon !== (c.monitors || "")) patch.monitors = mon;
     if ($("consignInput").checked !== !!c.consignment) patch.consignment = $("consignInput").checked;
@@ -3982,7 +3982,7 @@ function openLogDialog(mode){
 function stageMove(c, k){
   const now = Date.now();
   const auto = (!c.next || c.nextAuto) && k in AUTO_NEXT ? {next: AUTO_NEXT[k], nextAuto: true} : {};
-  return {stage: k, stageSince: now, ...auto, ...(k === "sold" ? {soldAt: now} : {})};
+  return {stage: k, stageSince: now, ...auto, ...(k === "hold" && c.stage !== "hold" ? {holdFrom: c.stage} : {}), ...(k === "sold" ? {soldAt: now} : {})};
 }
 async function readUpdate(c, text){
   const stages = STAGES.map(s => `${s.k} = ${s.l}`).join(", ");
