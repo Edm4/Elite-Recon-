@@ -14,7 +14,7 @@ command = "node build.mjs"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/_blob/*", "/_imp/*"]
+run_worker_first = ["/api/*", "/_blob/*"]
 not_found_handling = "single-page-application"
 
 [[d1_databases]]

@@ -202,40 +202,11 @@ async function cleanup(env){
 }
 
 /* ---------- router ---------- */
-// One-time move of the old board's photos (encrypted copies shipped in /_imp, unlocked with IMPORT_KEY).
-let impDone = false;
-async function migrateImports(env, origin){
-  if (impDone || !env.IMPORT_KEY) return 0;
-  const idx = await env.ASSETS.fetch(new Request(origin + "/_imp/index.json"));
-  if (!idx.ok) { impDone = true; return 0; }
-  const pack = await idx.json(), list = pack.files || [];
-  const b64 = t => Uint8Array.from(atob(String(t).trim()), c => c.charCodeAt(0));
-  const pk = await crypto.subtle.importKey("pkcs8", b64(env.IMPORT_KEY), {name: "RSA-OAEP", hash: "SHA-256"}, false, ["decrypt"]);
-  const raw = await crypto.subtle.decrypt({name: "RSA-OAEP"}, pk, b64(pack.wk));
-  const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
-  let n = 0;
-  for (const f of list) {
-    if (!/^[A-Za-z0-9_-]+$/.test(f.id)) continue;
-    if (await env.FILES.head(f.id)) continue;
-    const r = await env.ASSETS.fetch(new Request(origin + "/_imp/" + f.id + ".bin"));
-    if (!r.ok) continue;
-    const buf = new Uint8Array(await r.arrayBuffer());
-    const data = await crypto.subtle.decrypt({name: "AES-GCM", iv: buf.slice(0, 12)}, key, buf.slice(12));
-    const type = f.type || "image/jpeg";
-    await env.FILES.put(f.id, data, {httpMetadata: {contentType: type}});
-    await env.DB.prepare("INSERT OR REPLACE INTO assets (id, content_type, size, created_at, created_by) VALUES (?, ?, ?, ?, ?)").bind(f.id, type, data.byteLength, Date.now(), "import").run();
-    n++;
-  }
-  impDone = true;
-  return n;
-}
-
 export default {
-  async scheduled(event, env, ctx){ ctx.waitUntil(cleanup(env)); ctx.waitUntil(migrateImports(env, "https://elite-recon.internal").catch(()=>{})); },
+  async scheduled(event, env, ctx){ ctx.waitUntil(cleanup(env)); },
   async fetch(req, env, ctx){
     const url = new URL(req.url), path = url.pathname;
     try {
-      if (path.startsWith("/_imp/")) return new Response("Not found", {status: 404});
       if (path === "/api/live") return liveSocket(req, env);
       if (path.startsWith("/api/") || path.startsWith("/_blob/")) {
         await ensureSchema(env);
@@ -300,7 +271,7 @@ async function api(req, env, ctx, url, path){
   if (!user) return err(401, "unauthorized", "Sign in to continue.");
   const admin = user.role === "admin";
 
-  if (path === "/api/me") { ctx.waitUntil(migrateImports(env, url.origin).catch(e => console.log("import", e && e.message))); return json({user: pubUser(user)}); }
+  if (path === "/api/me") return json({user: pubUser(user)});
   if (path === "/api/password" && req.method === "POST") {
     const b = await body(); const u = await env.DB.prepare("SELECT * FROM users WHERE id = ?").bind(user.id).first();
     const h0 = await hashPw(String(b.current || ""), u.salt);
@@ -381,8 +352,7 @@ async function api(req, env, ctx, url, path){
     const id = path.slice(12); await env.FILES.delete(id); await env.DB.prepare("DELETE FROM assets WHERE id = ?").bind(id).run(); return json({ok: true});
   }
   if (path.startsWith("/_blob/")) {
-    const id = decodeURIComponent(path.slice(7)); let o = await env.FILES.get(id);
-    if (!o && !impDone && env.IMPORT_KEY) { await migrateImports(env, url.origin).catch(() => {}); o = await env.FILES.get(id); }
+    const id = decodeURIComponent(path.slice(7)); const o = await env.FILES.get(id);
     if (!o) return new Response("Not found", {status: 404});
     return new Response(o.body, {headers: {"content-type": o.httpMetadata && o.httpMetadata.contentType || "application/octet-stream", "cache-control": "private, max-age=31536000, immutable", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'"}});
   }
