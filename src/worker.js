@@ -208,8 +208,10 @@ async function migrateImports(env, origin){
   if (impDone || !env.IMPORT_KEY) return 0;
   const idx = await env.ASSETS.fetch(new Request(origin + "/_imp/index.json"));
   if (!idx.ok) { impDone = true; return 0; }
-  const list = await idx.json();
-  const raw = Uint8Array.from(atob(env.IMPORT_KEY.trim()), c => c.charCodeAt(0));
+  const pack = await idx.json(), list = pack.files || [];
+  const b64 = t => Uint8Array.from(atob(String(t).trim()), c => c.charCodeAt(0));
+  const pk = await crypto.subtle.importKey("pkcs8", b64(env.IMPORT_KEY), {name: "RSA-OAEP", hash: "SHA-256"}, false, ["decrypt"]);
+  const raw = await crypto.subtle.decrypt({name: "RSA-OAEP"}, pk, b64(pack.wk));
   const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
   let n = 0;
   for (const f of list) {
