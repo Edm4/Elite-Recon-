@@ -240,6 +240,11 @@ details.more .field + .field{margin-top:10px}
 .addconcern input{flex:1;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)}
 .addconcern button{padding:8px 11px!important;font-size:12.5px}
 .urgentbtn{color:var(--red)!important}
+.partbtn{color:var(--accent)!important}
+@media (max-width:640px){.addconcern{flex-wrap:wrap}.addconcern input{flex:1 1 100%}.addconcern button{flex:1 1 0}}
+.tt.p-blue,.ctask.p-blue{border-left-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--white))}
+.ttimp.blue{background:var(--accent);color:#fff}
+.wtag.b{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 
 .chgchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .chg{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green)}
@@ -1431,7 +1436,7 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
          <div class="nextbox">
           <div class="eyebrow" id="nextOwner">Team member 1</div><strong id="nextAction">Confirm source of idle chirp</strong>
           <div class="sub" id="nextStage">Diagnostics</div>
-         </div><button type="button" id="editNextAction" class="secondary uploadline" data-open="logDialog">Update next action</button><div id="carTasks"></div><div class="addconcern"><input id="concernIn" type="text" autocomplete="off" placeholder="Add a concern, e.g. needs PDR right side"><button type="button" id="concernAdd" class="secondary">Concern</button><button type="button" id="urgentAdd" class="secondary urgentbtn">Urgent</button></div>
+         </div><button type="button" id="editNextAction" class="secondary uploadline" data-open="logDialog">Update next action</button><div id="carTasks"></div><div class="addconcern"><input id="concernIn" type="text" autocomplete="off" placeholder="Concern or part, e.g. needs PDR"><button type="button" id="concernAdd" class="secondary">Concern</button><button type="button" id="urgentAdd" class="secondary urgentbtn">Urgent</button><button type="button" id="partAdd" class="secondary partbtn">Part ordered</button></div>
         </section>
         <section class="panel pad" data-collapse="facts">
          <h2>Facts &amp; known issues</h2>
@@ -2176,9 +2181,10 @@ function staleAlert(c){
 }
 const TEAM = ["Alex", "Jeff", "Abraham", "Brycen", "Eddie"];
 const isConcern = t => t.level === "concern";
-const taskCls = t => isConcern(t) ? "p-yellow" : t.from === "AI" || t.level === "urgent" || t.from === "Alex" ? "p-red" : t.from === "Jeff" ? "p-yellow" : "";
-const taskTag = t => isConcern(t) ? (t.from === "AI" ? "AI · Concern" : "Concern") : t.from === "AI" ? "AI · Urgent" : t.level === "urgent" ? "Urgent" : t.from === "Alex" ? "Alex · Important" : t.from === "Jeff" ? "Jeff · Important" : "";
-const prioRank = t => taskCls(t) === "p-red" ? 0 : taskCls(t) === "p-yellow" ? 1 : 2;
+const isPart = t => t.level === "parts";
+const taskCls = t => isPart(t) ? "p-blue" : isConcern(t) ? "p-yellow" : t.from === "AI" || t.level === "urgent" || t.from === "Alex" ? "p-red" : t.from === "Jeff" ? "p-yellow" : "";
+const taskTag = t => isPart(t) ? "Part ordered" : isConcern(t) ? (t.from === "AI" ? "AI · Concern" : "Concern") : t.from === "AI" ? "AI · Urgent" : t.level === "urgent" ? "Urgent" : t.from === "Alex" ? "Alex · Important" : t.from === "Jeff" ? "Jeff · Important" : "";
+const prioRank = t => taskCls(t) === "p-red" ? 0 : taskCls(t) === "p-yellow" ? 1 : taskCls(t) === "p-blue" ? 2 : 3;
 
 /* ===== ARB (auction arbitration) window =====
    Standard buyer windows (calendar days, sale date = day 1):
@@ -2519,7 +2525,7 @@ function carIndex(c){
   const cats = REPAIR_CATS.filter(([, re]) => re.test(needTxt)).map(([k]) => k).join(" ");
   return [c.vin, c.stock, c.year, c.make, c.model, c.trim, c.extColor, c.intColor, c.location, isOff(c) ? `off-site ${c.offsite.place} ${c.offsite.note || ""}` : "on site", stageOf(c.stage).l, c.program || "recon", c.next, c.notes, c.storage && c.storage.spot, c.customs && c.customs.job,
     c.consignment ? "consignment consign" : "", c.paint ? `paint ${c.paint.name || ""} ${c.paint.code || ""}` : "", c.monitors === "yes" ? "monitors set" : c.monitors === "no" ? "monitors not set" : "monitors not checked", p.smogFail ? "smog fail" : p.smog ? "smog pass" : "smog not done", p.safety ? "safety done" : "safety not done", p.detail ? "detail done" : "",
-    needs.length ? `repair safety ${needTxt} ${cats}` : "", teamTasks.filter(t => !t.done && t.vin === c.vin).map(t => `${t.level === "concern" ? "concern" : "urgent issue"} ${t.text}`).join(" "),
+    needs.length ? `repair safety ${needTxt} ${cats}` : "", teamTasks.filter(t => !t.done && t.vin === c.vin).map(t => `${t.level === "concern" ? "concern" : isPart(t) ? "part ordered parts" : "urgent issue"} ${t.text}`).join(" "),
     staleAlert(c) ? "stale no update" : "", !c.next ? "no next action" : "", reconDays(c) > RECON_GOAL_DAYS && !DONE.includes(c.stage) ? "overdue past goal" : "", c.arb && c.arb.source ? "arb arbitration " + c.arb.source : ""].filter(Boolean).join(" ").toLowerCase();
 }
 const SEARCH_PHRASES = [
@@ -2752,9 +2758,10 @@ function concern(c){
     if (c.progress && c.progress.smogFail) add(30, "Smog failed", false, "monitorPanel");
     if (c.monitors === "no" && ["smog", "safesmog"].includes(c.stage)) add(20, "Monitors not set but it's at smog", false, "monitorPanel");
   }
-  const tk = teamTasks.filter(t => !t.done && t.vin === c.vin), u = tk.filter(t => taskCls(t) === "p-red").length, y = tk.length - u;
+  const tk = teamTasks.filter(t => !t.done && t.vin === c.vin), u = tk.filter(t => taskCls(t) === "p-red").length, pt = tk.filter(isPart).length, y = tk.length - u - pt;
   if (u) add(25 + 8 * (u - 1), plural(u, "urgent issue") + " open", false, "carTasks");
   if (y) add(20 + 4 * (y - 1), plural(y, "concern") + " open", false, "carTasks");
+  if (pt) add(8, plural(pt, "part") + " on order", false, "carTasks");
   const n = openNeeds(c); if (n) add(Math.min(35, 20 + 3 * (n - 1)), `${plural(n, "safety repair")} open`, false, "safetyNeeds");
   f.sort((a, b) => b.pts - a.pts);
   let score = Math.round(f.reduce((s, x) => s + x.pts, 0));
@@ -3172,7 +3179,7 @@ function workCard(x){
   const dd = sinceD < 1 ? `${Math.max(1, Math.round(sinceD * 24))}h` : `${Math.floor(sinceD)}d`;
   const lines = [];
   if (c.next && !(away && c.nextAuto)) lines.push(`<li class="wi wnext${c.nextFlag ? " nf-" + c.nextFlag : ""}"><button type="button" class="wchk" data-nextdone="${esc(c.vin)}" aria-label="Mark next step done" title="Done"></button><span><b>${esc(cap(c.next))}</b><small>Next step</small></span></li>`);
-  for (const t of tks) lines.push(`<li class="wi"><input type="checkbox" class="wcb" data-ttdone="${esc(t.id)}" aria-label="Mark done"><span><b>${esc(cap(t.text))}</b><small>${taskTag(t) ? `<em class="wtag ${taskCls(t) === "p-yellow" ? "y" : "r"}">${esc(taskTag(t))}</em> ` : ""}${esc(t.assignee || "Anyone")}</small></span></li>`);
+  for (const t of tks) lines.push(`<li class="wi"><input type="checkbox" class="wcb" data-ttdone="${esc(t.id)}" aria-label="Mark done"><span><b>${esc(cap(t.text))}</b><small>${taskTag(t) ? `<em class="wtag ${taskCls(t) === "p-yellow" ? "y" : taskCls(t) === "p-blue" ? "b" : "r"}">${esc(taskTag(t))}</em> ` : ""}${esc(t.assignee || "Anyone")}</small></span></li>`);
   for (const {n, i} of reps) lines.push(`<li class="wi"><input type="checkbox" class="wcb" data-wneed="${esc(c.vin)}|${i}" aria-label="Mark fixed"><span><b>${esc(n.action || n.item)}</b><small><em class="wtag s">Safety</em>${n.finding ? " " + esc(n.finding) : ""}</small></span></li>`);
   const act = away ? `<button type="button" class="secondary small" data-warrive="${esc(c.vin)}">Mark arrived</button>` : nx && !DONE.includes(c.stage) ? `<button type="button" class="secondary small" data-wstage="${esc(c.vin)}|${nx}">Move to ${esc(stageOf(nx).l)} →</button>` : "";
   return `<article class="wcard${tks.some(t => taskCls(t) === "p-red") || c.nextFlag === "red" ? " hot" : ""}"><button type="button" class="wtop" data-vin="${esc(c.vin)}">${prThumb(c)}<span class="prname"><span class="prtop">${stockTag(c)}<strong>${esc(carTitle(c))}</strong></span><small>${pill(c.stage)} <span class="wdays">${away ? (c.arb && c.arb.saleDate ? `bought ${days(new Date(c.arb.saleDate + "T12:00:00").getTime())}d ago` : "on the truck") : `${dd} in ${esc(stageOf(c.stage).l.toLowerCase())}`}</span>${locChip(c, false, true)}</small></span><span class="prright">${arbChip(c)}</span></button>
@@ -3197,7 +3204,7 @@ function renderTasks(){
   const total = items.reduce((s, x) => s + x.n, 0) + other.length;
   $("taskPanel").querySelector("h2").textContent = total ? `${plural(total, "thing")} to do on ${plural(items.length, "car")}` : "All clear";
   const chips = `<div class="wchips" role="tablist">${[["all", "All", items.length + other.length], ...WORK_GROUPS.map(([k, l]) => [k, l, cnt(k)]).filter(x => x[2])].map(([k, l, n]) => `<button type="button" class="qp${workTab === k ? " on" : ""}" data-wtab="${k}">${esc(l)} <span class="n">${n}</span></button>`).join("")}</div>`;
-  const groupHtml = ([k, l]) => { if (workTab !== "all" && workTab !== k) return ""; if (k === "other") return other.length ? `<div class="wgroup"><h3>${esc(l)} <span>${other.length}</span></h3><div class="wgrid"><article class="wcard"><ul class="witems">${other.map(t => `<li class="wi"><input type="checkbox" class="wcb" data-ttdone="${esc(t.id)}" aria-label="Mark done"><span><b>${esc(cap(t.text))}</b><small>${taskTag(t) ? `<em class="wtag ${taskCls(t) === "p-yellow" ? "y" : "r"}">${esc(taskTag(t))}</em> ` : ""}${esc(t.assignee || "Anyone")}</small></span></li>`).join("")}</ul></article></div></div>` : "";
+  const groupHtml = ([k, l]) => { if (workTab !== "all" && workTab !== k) return ""; if (k === "other") return other.length ? `<div class="wgroup"><h3>${esc(l)} <span>${other.length}</span></h3><div class="wgrid"><article class="wcard"><ul class="witems">${other.map(t => `<li class="wi"><input type="checkbox" class="wcb" data-ttdone="${esc(t.id)}" aria-label="Mark done"><span><b>${esc(cap(t.text))}</b><small>${taskTag(t) ? `<em class="wtag ${taskCls(t) === "p-yellow" ? "y" : taskCls(t) === "p-blue" ? "b" : "r"}">${esc(taskTag(t))}</em> ` : ""}${esc(t.assignee || "Anyone")}</small></span></li>`).join("")}</ul></article></div></div>` : "";
     const xs = items.filter(x => x.g === k); return xs.length ? `<div class="wgroup"><h3>${esc(l)} <span>${xs.length}</span></h3><div class="wgrid">${xs.map(workCard).join("")}</div></div>` : ""; };
   $("taskList").innerHTML = total || items.length ? chips + WORK_GROUPS.map(groupHtml).join("") : `<div class="empty">All clear. Every car's next steps, concerns and safety repairs show up here.</div>`;
   ensureNames([...cars.values()].map(c => c.assignedTo));
@@ -3211,7 +3218,7 @@ document.addEventListener("toggle", e => {
 }, true);
 function teamTaskRow(t){
   const car = t.vin ? (cars.get(t.vin) || {vin: t.vin, stock: t.stock, model: t.car}) : null;
-  const imp = taskTag(t) ? `<span class="ttimp ${taskCls(t) === "p-yellow" ? "yellow" : "red"}">${esc(taskTag(t))}</span>` : "";
+  const imp = taskTag(t) ? `<span class="ttimp ${taskCls(t) === "p-yellow" ? "yellow" : taskCls(t) === "p-blue" ? "blue" : "red"}">${esc(taskTag(t))}</span>` : "";
   return `<div class="tt ${taskCls(t)}${t.done ? " done" : ""}">
     <input type="checkbox" id="tt_${esc(t.id)}" data-ttdone="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="Mark done">
     <div class="ttmain"><div class="tttags">${t.due ? `<span class="due${!t.done && new Date(t.due + "T23:59:59").getTime() < Date.now() ? " late" : ""}">Due ${esc(fmtDl(new Date(t.due + "T12:00").getTime()))}</span>` : ""}<span class="ttkind">${t.category === "customs" ? ico("car") + " Customs/Storage" : t.vin && t.category !== "dealership" ? ico("car") + " Recon" : ico("user") + " Dealership"}</span>${imp}</div>
@@ -4087,8 +4094,8 @@ async function addConcern(level){
   const by = actionBy;
   try {
     await db.collection("tasks").add({text, assignee: "", from: by || "", level, vin, stock: c.stock || "", car: carTitle(c), done: false, createdAt: Date.now(), createdBy: by || meId});
-    await addLog(vin, {kind: "note", title: `${level === "urgent" ? "Urgent issue" : "Concern"} added: ${text}`});
-    el.value = ""; notify(level === "urgent" ? "Urgent issue added" : "Concern added");
+    await addLog(vin, {kind: "note", title: level === "parts" ? `Part ordered: ${text}` : `${level === "urgent" ? "Urgent issue" : "Concern"} added: ${text}`});
+    el.value = ""; notify(level === "parts" ? "Part added" : level === "urgent" ? "Urgent issue added" : "Concern added");
   } catch (e) { notify(writeErr(e)); }
 }
 async function addAiTask(vin, task, note, level){
@@ -5554,6 +5561,7 @@ $("saveArb").onclick = saveArb;
 $("arbSale").addEventListener("change", arbPreview); $("arbOverride").addEventListener("change", arbPreview);
 $("concernAdd").onclick = () => addConcern("concern");
 $("urgentAdd").onclick = () => addConcern("urgent");
+$("partAdd").onclick = () => addConcern("parts");
 $("concernIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addConcern("concern"); } });
 $("logToggle").onclick = () => { logOpen = !logOpen; try { localStorage.setItem("er.logOpen", logOpen ? "1" : "0"); } catch {} renderLog(); if (!logOpen) $("historyPanel").scrollIntoView({block: "nearest"}); };
 $("actCar").addEventListener("change", e => { actCar = e.target.value; renderActivity(); });
