@@ -2845,7 +2845,9 @@ function renderArbPanel(all){
 function renderAlerts(all){
   const pool = all.filter(c => carAlerts(c).length || (isRecon(c) && !DONE.includes(c.stage)) || (!c.archived && issuePenalty(c) > 0) || (!c.archived && isRecon(c) && DONE.includes(c.stage) && deliveryBlock(c)));
   const arbKey = arbSortKey;
-  const rows = pool.map(c => ({c, ...concern(c)})).sort((a, b) => arbKey(a.c) - arbKey(b.c) || b.score - a.score);
+  /* lowest % done on top, greenest last; cars not here yet go to the bottom */
+  const pctKey = c => (c.stage === "transport" || inTransit(c)) ? 1000 : isRecon(c) ? pctOf(c) : 500;
+  const rows = pool.map(c => ({c, ...concern(c)})).sort((a, b) => pctKey(a.c) - pctKey(b.c) || b.score - a.score);
   const need = rows.filter(r => r.score >= 20 || carAlerts(r.c).length), ok = rows.filter(r => !need.includes(r));
   const nBadge = new Set([...need.map(r => r.c.vin), ...all.filter(arbFlagged).map(c => c.vin)]).size;
   const badge = $("alertBadge"); badge.textContent = nBadge; badge.hidden = !nBadge;
