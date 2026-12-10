@@ -675,6 +675,22 @@ tbody tr:hover{background:color-mix(in srgb,var(--accent) 4%,var(--white))}
 .prtop strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prright{display:grid;justify-items:end;gap:4px;flex:none}
 .prpct{font-size:11.5px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.arbpill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap;background:#dc2626;color:#fff;border:1px solid #dc2626;line-height:1.5}
+.arbpill.hot{background:#7f1d1d;border-color:#7f1d1d;box-shadow:0 0 0 2px color-mix(in srgb,#7f1d1d 30%,transparent)}
+.arbpill.filed{background:#fff;color:#b91c1c;border-color:#dc2626}
+html[data-theme=dark] .arbpill.filed{background:transparent;color:#fca5a5}
+.arbdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#dc2626;flex:none}
+.arbpill .arbdot{background:#fff;width:7px;height:7px}
+.arbpill.filed .arbdot{background:#dc2626}
+.arbpanel{border:2px solid #dc2626}
+.arbpanel h2{color:#b91c1c;display:flex;align-items:center;gap:8px}
+html[data-theme=dark] .arbpanel h2{color:#fca5a5}
+.arbpanel .arbcnt{background:#dc2626;color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
+.arbprow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 4px;border:0;border-top:1px solid var(--line, #e5e7eb);background:none;color:inherit;font:inherit;cursor:pointer}
+.arbprow:first-of-type{border-top:0}
+.arbprow .prname{flex:1;min-width:0}
+.wcarb{padding:8px 10px 0}
+.locrow.arbhot,.wcard.arbhot{box-shadow:inset 4px 0 0 #dc2626}
 .arbchip{font-size:11.5px;font-weight:750;padding:2px 8px;border-radius:999px;white-space:nowrap;background:color-mix(in srgb,var(--green) 12%,var(--white));color:var(--green)}
 .arbchip.warn{background:color-mix(in srgb,#ea580c 14%,var(--white));color:#c2410c;border:1px solid color-mix(in srgb,#ea580c 35%,transparent)}
 .arbchip.bad{background:var(--red);color:#fff;border:1px solid var(--red)}
@@ -2507,7 +2523,7 @@ window.addEventListener("offline", () => { live = false; connBanner("offline"); 
 window.addEventListener("pageshow", e => { if (e.persisted) reconnectNow(); });
 document.addEventListener("click", e => { if (e.target.closest("#connRetry")) { connBanner("retry"); reconnectNow(); } });
 function renderStatus(){
-  const n = [...cars.values()].filter(c => !c.archived && (carAlerts(c).length || (((isRecon(c) && !DONE.includes(c.stage)) || issuePenalty(c) > 0) && concern(c).score >= 20))).length; const b = $("alertBadge"); if (b) { b.textContent = n; b.hidden = !n; }
+  const n = [...cars.values()].filter(c => !c.archived && (arbFlagged(c) || carAlerts(c).length || (((isRecon(c) && !DONE.includes(c.stage)) || issuePenalty(c) > 0) && concern(c).score >= 20))).length; const b = $("alertBadge"); if (b) { b.textContent = n; b.hidden = !n; }
   const tb = $("tabBadge"); if (tb) { tb.textContent = n; tb.hidden = !n; }
   const dot = $("dot"); dot.classList.toggle("live", live);
   const txt = !db ? (loaded ? "Not connected" : "Connecting…") : live ? "Live · synced" : loaded ? "Reconnecting…" : "Connecting…";
@@ -2566,14 +2582,14 @@ function filteredCars(){
   else if (f === "monnot") list = list.filter(c => c.monitors === "no");
   else if (f === "monset") list = list.filter(c => c.monitors === "yes");
   else if (f === "smogfail") list = list.filter(c => c.progress && c.progress.smogFail);
-  else if (f === "arbopen") list = list.filter(arbOpen).sort((a, b) => arbInfo(a).dl - arbInfo(b).dl);
+  else if (f === "arbopen") list = list.filter(arbFlagged).sort((a, b) => arbInfo(a).dl - arbInfo(b).dl);
   else if (f === "arbyes") list = list.filter(c => arbQueue(c) === "arb");
   else if (f === "arbreview") list = list.filter(c => arbQueue(c) === "review");
   else if (f !== "all") list = list.filter(c => c.stage === f);
   if (q) list = smartSearch(list, q);
   if (f === "arbopen") return list;
   const rank = c => isRecon(c) ? pctOf(c) : 1000;   // storage/customs cars after recon cars
-  const ak = c => arbOpen(c) ? arbInfo(c).dl : Infinity, arbFirst = (a, b) => (ak(a) === ak(b) ? 0 : ak(a) - ak(b) || 0);
+  const ak = arbSortKey, arbFirst = (a, b) => (ak(a) === ak(b) ? 0 : ak(a) - ak(b) || 0);
   if (invSort === "updated") return list.sort((a, b) => arbFirst(a, b) || (b.updatedAt || 0) - (a.updatedAt || 0));
   const dir = invSort === "pctDesc" ? -1 : 1;
   return list.sort((a, b) => arbFirst(a, b) || (isRecon(a) ? 0 : 1) - (isRecon(b) ? 0 : 1) || dir * (rank(a) - rank(b)) || reconDays(b) - reconDays(a));
@@ -2639,6 +2655,19 @@ function nextAlert(c){
 }
 function prThumb(c){ const cov = (c.photos || [])[0]; return `<span class="prthumb">${cov ? `<img src="${photoUrl(cov.id)}" alt="" loading="lazy" decoding="async">` : ico("car")}</span>`; }
 const arbOpen = c => { if (!c || c.archived || !isRecon(c)) return false; const ai = arbInfo(c); return !!ai && ai.status === "open"; };
+/* ARB flag: on from the moment a car has an ARB window (open or claim filed) until it's closed (No claim) */
+const arbFlagged = c => { if (!c || c.archived || !isRecon(c)) return false; const ai = arbInfo(c); return !!ai && (ai.status === "open" || ai.status === "filed"); };
+const arbSortKey = c => arbFlagged(c) ? arbInfo(c).dl : Infinity;
+function arbFlagInfo(c){
+  if (!arbFlagged(c)) return null;
+  const ai = arbInfo(c), d = new Date(ai.dl), tm = new Date(); tm.setDate(tm.getDate() + 1);
+  const md = `${d.toLocaleDateString(undefined, {weekday: "short"})} ${d.getMonth() + 1}/${d.getDate()}`;
+  const filed = ai.status === "filed", ended = ai.left <= 0, today = dayKey(ai.dl) === dayKey(Date.now()), tmw = dayKey(ai.dl) === dayKey(tm.getTime());
+  const when = ended ? `ended ${md}` : today ? "closes today" : tmw ? "closes tomorrow" : `closes ${md}`;
+  const hot = !filed && (ended || today || tmw);
+  return {txt: `${filed ? "ARB filed" : "ARB"} · ${hot ? cap(when) : when}`, hot, filed, md, dl: ai.dl};
+}
+function arbFlag(c, dot){ const f = arbFlagInfo(c); if (!f) return ""; return `<span class="arbpill${f.hot ? " hot" : ""}${f.filed ? " filed" : ""}" title="ARB window closes ${esc(f.md)}">${dot ? '<i class="arbdot"></i>' : ""}${esc(f.txt)}</span>`; }
 /* Today: one To do card. Tab 1 = issues & concerns (team tasks), tab 2 = safety-sheet repairs */
 let todoTab = "issues"; try { todoTab = localStorage.getItem("er.todoTab") || "issues"; } catch {}
 function setTodoTab(t){ todoTab = t === "repairs" ? "repairs" : "issues"; try { localStorage.setItem("er.todoTab", todoTab); } catch {}
@@ -2730,7 +2759,7 @@ function setupAddForm(){
   ["yearInput", "makeInput", "modelInput", "trimInput", "colorInput", "mileageInput"].forEach(id => $(id).addEventListener("input", syncAddUI));
   { const st = $("decodeVin"); if (st) st.classList.add("hidebtn"); }
 }
-function arbChip(c){ const ai = isRecon(c) && arbInfo(c); if (!ai || ai.status !== "open") return ""; return `<span class="arbchip bad">${esc(ai.left <= 0 ? "ARB ended" : ai.lbl)}</span>`; }
+function arbChip(c){ return arbFlag(c); }
 function carAlerts(c){
   const st = staleAlert(c);
   return [arbAlert(c), returnAlert(c), programAlert(c), nextAlert(c), st ? {...st, rank: 3} : null].filter(Boolean).sort((a, b) => a.rank - b.rank);
@@ -2804,13 +2833,23 @@ Return ONLY JSON: {"cars": [{"vin": string, "value": number, "low": number, "hig
   } catch {}
   finally { valuing = false; }
 }
+function renderArbPanel(all){
+  let p = $("arbPanel");
+  if (!p) { p = document.createElement("section"); p.id = "arbPanel"; p.className = "panel pad arbpanel"; p.hidden = true; }
+  { const top = $("todayQuick") || $("alertPanel"); if (top && p.nextElementSibling !== top) top.before(p); }
+  const list = all.filter(arbFlagged).sort((a, b) => arbSortKey(a) - arbSortKey(b));
+  p.hidden = view !== "dashboard" || !list.length; if (p.hidden) return;
+  p.innerHTML = `<h2>ARB open <span class="arbcnt">${list.length}</span></h2><div class="sub">Don't detail or sell these until ARB is closed.</div>` + list.map(c => `<button type="button" class="arbprow" data-vin="${esc(c.vin)}" data-goto="arbLine">${prThumb(c)}<span class="prname"><span class="prtop">${stockTag(c)}<strong>${esc(carTitle(c))}</strong></span><small>${locChip(c, true)}${c.program === "storage" ? "" : pill(c.stage)}</small></span>${arbFlag(c)}</button>`).join("");
+}
 function renderAlerts(all){
   const pool = all.filter(c => carAlerts(c).length || (isRecon(c) && !DONE.includes(c.stage)) || (!c.archived && issuePenalty(c) > 0) || (!c.archived && isRecon(c) && DONE.includes(c.stage) && deliveryBlock(c)));
-  const arbKey = c => arbOpen(c) ? arbInfo(c).dl : Infinity;
+  const arbKey = arbSortKey;
   const rows = pool.map(c => ({c, ...concern(c)})).sort((a, b) => arbKey(a.c) - arbKey(b.c) || b.score - a.score);
   const need = rows.filter(r => r.score >= 20 || carAlerts(r.c).length), ok = rows.filter(r => !need.includes(r));
-  const badge = $("alertBadge"); badge.textContent = need.length; badge.hidden = !need.length;
-  const tb = $("tabBadge"); if (tb) { tb.textContent = need.length; tb.hidden = !need.length; }
+  const nBadge = new Set([...need.map(r => r.c.vin), ...all.filter(arbFlagged).map(c => c.vin)]).size;
+  const badge = $("alertBadge"); badge.textContent = nBadge; badge.hidden = !nBadge;
+  const tb = $("tabBadge"); if (tb) { tb.textContent = nBadge; tb.hidden = !nBadge; }
+  renderArbPanel(all);
   const p = $("alertPanel"); p.hidden = view !== "dashboard" || !rows.length;
   if (p.hidden) return;
   setText("alertTitle", need.length ? `Needs attention · ${need.length}` : "Needs attention · none");
@@ -2866,7 +2905,7 @@ function renderInventory(){
   if ($("countOff")) $("countOff").textContent = all.filter(c => !DONE.includes(c.stage) && isOff(c)).length;
   $("countWaiting").textContent = all.filter(c => WAITING.includes(c.stage)).length;
   $("countReady").textContent = all.filter(c => c.stage === "ready").length;
-  if ($("countArb")) { const ao = all.filter(arbOpen), soon = Math.min(...ao.map(c => arbInfo(c).dleft));
+  if ($("countArb")) { const ao = all.filter(arbFlagged), soon = Math.min(...ao.map(c => arbInfo(c).dleft));
     $("countArb").textContent = ao.length; $("statArb").classList.toggle("arbhot", ao.length > 0);
     $("statArb").title = ao.length ? `Soonest closes in ${soon <= 0 ? "0" : soon} day${soon === 1 ? "" : "s"}` : "No open ARB windows"; }
   renderAlerts(every);
@@ -3158,11 +3197,11 @@ function renderLocations(){
       (g.kind === "on" || g.kind === "off") && full && full.toLowerCase() !== g.name.toLowerCase() ? full : "",
       c.program === "storage" ? "Spot " + ((c.storage && c.storage.spot) || "?") + (c.storage && c.storage.keys ? " · keys " + c.storage.keys : "") : ""
     ].filter(Boolean).join(" · ");
-    return `<button type="button" class="locrow" data-vin="${esc(c.vin)}">${prThumb(c)}<span class="prname"><span class="prtop">${stockTag(c)}<strong>${esc(carTitle(c))}</strong></span><small>${c.program === "storage" ? "" : pill(c.stage)}${returnAlert(c) ? ' <span class="flag bad">Return overdue</span>' : ""}${extra ? ` <span class="locextra">${esc(extra)}</span>` : ""}</small></span><span class="prright">${arbChip(c)}${isRecon(c) && c.stage !== "sold" ? `${pctNum(c, "%")}` : ""}</span></button>`;
+    return `<button type="button" class="locrow${arbFlagged(c) ? " arbhot" : ""}" data-vin="${esc(c.vin)}">${prThumb(c)}<span class="prname"><span class="prtop">${arbFlagged(c) ? '<i class="arbdot" title="ARB open"></i>' : ""}${stockTag(c)}<strong>${esc(carTitle(c))}</strong></span><small>${c.program === "storage" ? "" : pill(c.stage)}${returnAlert(c) ? ' <span class="flag bad">Return overdue</span>' : ""}${extra ? ` <span class="locextra">${esc(extra)}</span>` : ""}</small></span><span class="prright">${arbChip(c)}${isRecon(c) && c.stage !== "sold" ? `${pctNum(c, "%")}` : ""}</span></button>`;
   };
-  const sum = gs.length ? `<div class="locsum">${gs.map((g, i) => `<button type="button" class="locpill lc-${g.kind}" data-locjump="${i}">${esc(g.name)} <b>${g.list.length}</b></button>`).join("")}</div>` : "";
+  const sum = gs.length ? `<div class="locsum">${gs.map((g, i) => `<button type="button" class="locpill lc-${g.kind}" data-locjump="${i}">${g.list.some(arbFlagged) ? '<i class="arbdot"></i> ' : ""}${esc(g.name)} <b>${g.list.length}</b></button>`).join("")}</div>` : "";
   $("locationGrid").innerHTML = sum + (gs.length ? gs.map((g, gi) => `<section class="panel loccard lc-${g.kind}" id="locg${gi}"><h2>${ico(g.kind === "off" || g.kind === "tr" ? "truck" : "pin")} <span class="lcname">${esc(g.name)}</span>${g.kind === "off" ? '<span class="lctag">Off-site</span>' : g.kind === "tr" ? '<span class="lctag">To Elite</span>' : ""}<span class="loccount">${g.list.length}</span></h2>
-      ${g.list.map(c => locEdit ? locEditRow(c) : row(c, g)).join("")}<div class="lcfoot">${money(g.list.reduce((s, c) => s + (isRecon(c) ? dailyCost(c) : 0), 0))}/day holding here</div></section>`).join("")
+      ${[...g.list].sort((a, b) => arbSortKey(a) - arbSortKey(b)).map(c => locEdit ? locEditRow(c) : row(c, g)).join("")}<div class="lcfoot">${money(g.list.reduce((s, c) => s + (isRecon(c) ? dailyCost(c) : 0), 0))}/day holding here</div></section>`).join("")
     : `<section class="panel loccard"><h2>${ico("pin")} No vehicles yet</h2><div class="sub">Locations show up here once cars are checked in.</div></section>`);
   $("placesList").innerHTML = allPlaces().length ? allPlaces().map(p => {
     const n = [...cars.values()].filter(c => !c.archived && isOff(c) && c.offsite.place.toLowerCase() === p.name.toLowerCase()).length;
@@ -3182,7 +3221,7 @@ function workCard(x){
   for (const t of tks) lines.push(`<li class="wi"><input type="checkbox" class="wcb" data-ttdone="${esc(t.id)}" aria-label="Mark done"><span><b>${esc(cap(t.text))}</b><small>${taskTag(t) ? `<em class="wtag ${taskCls(t) === "p-yellow" ? "y" : taskCls(t) === "p-blue" ? "b" : "r"}">${esc(taskTag(t))}</em> ` : ""}${esc(t.assignee || "Anyone")}</small></span></li>`);
   for (const {n, i} of reps) lines.push(`<li class="wi"><input type="checkbox" class="wcb" data-wneed="${esc(c.vin)}|${i}" aria-label="Mark fixed"><span><b>${esc(n.action || n.item)}</b><small><em class="wtag s">Safety</em>${n.finding ? " " + esc(n.finding) : ""}</small></span></li>`);
   const act = away ? `<button type="button" class="secondary small" data-warrive="${esc(c.vin)}">Mark arrived</button>` : nx && !DONE.includes(c.stage) ? `<button type="button" class="secondary small" data-wstage="${esc(c.vin)}|${nx}">Move to ${esc(stageOf(nx).l)} →</button>` : "";
-  return `<article class="wcard${tks.some(t => taskCls(t) === "p-red") || c.nextFlag === "red" ? " hot" : ""}"><button type="button" class="wtop" data-vin="${esc(c.vin)}">${prThumb(c)}<span class="prname"><span class="prtop">${stockTag(c)}<strong>${esc(carTitle(c))}</strong></span><small>${pill(c.stage)} <span class="wdays">${away ? (c.arb && c.arb.saleDate ? `bought ${days(new Date(c.arb.saleDate + "T12:00:00").getTime())}d ago` : "on the truck") : `${dd} in ${esc(stageOf(c.stage).l.toLowerCase())}`}</span>${locChip(c, false, true)}</small></span><span class="prright">${arbChip(c)}</span></button>
+  return `<article class="wcard${tks.some(t => taskCls(t) === "p-red") || c.nextFlag === "red" ? " hot" : ""}${arbFlagged(c) ? " arbhot" : ""}"><button type="button" class="wtop" data-vin="${esc(c.vin)}">${prThumb(c)}<span class="prname"><span class="prtop">${stockTag(c)}<strong>${esc(carTitle(c))}</strong></span><small>${pill(c.stage)} <span class="wdays">${away ? (c.arb && c.arb.saleDate ? `bought ${days(new Date(c.arb.saleDate + "T12:00:00").getTime())}d ago` : "on the truck") : `${dd} in ${esc(stageOf(c.stage).l.toLowerCase())}`}</span>${locChip(c, false, true)}</small></span><span class="prright">${arbChip(c)}</span></button>
     ${lines.length ? `<ul class="witems">${lines.join("")}</ul>` : `<div class="wnone">Nothing listed. ${away ? "Waiting on the truck." : "Set a next step."}</div>`}${act ? `<div class="wacts">${act}</div>` : ""}</article>`;
 }
 function renderTasks(){
@@ -3196,7 +3235,7 @@ function renderTasks(){
     if (!c.next && !reps.length && !tks.length && !away) continue;
     items.push({c, reps, tks, g: workGroupOf(c), n: (c.next ? 1 : 0) + reps.length + tks.length});
   }
-  const arbK = c => arbOpen(c) ? arbInfo(c).dl : Infinity, hot = x => x.tks.some(t => taskCls(t) === "p-red") || x.c.nextFlag === "red" ? 0 : 1;
+  const arbK = arbSortKey, hot = x => x.tks.some(t => taskCls(t) === "p-red") || x.c.nextFlag === "red" ? 0 : 1;
   items.sort((a, b) => arbK(a.c) - arbK(b.c) || hot(a) - hot(b) || reconDays(b.c) - reconDays(a.c));
   const other = teamTasks.filter(t => !t.done && !t.vin);
   const cnt = g => g === "other" ? other.length : items.filter(x => x.g === g).length;
@@ -3221,7 +3260,7 @@ function teamTaskRow(t){
   const imp = taskTag(t) ? `<span class="ttimp ${taskCls(t) === "p-yellow" ? "yellow" : taskCls(t) === "p-blue" ? "blue" : "red"}">${esc(taskTag(t))}</span>` : "";
   return `<div class="tt ${taskCls(t)}${t.done ? " done" : ""}">
     <input type="checkbox" id="tt_${esc(t.id)}" data-ttdone="${esc(t.id)}" ${t.done ? "checked" : ""} aria-label="Mark done">
-    <div class="ttmain"><div class="tttags">${t.due ? `<span class="due${!t.done && new Date(t.due + "T23:59:59").getTime() < Date.now() ? " late" : ""}">Due ${esc(fmtDl(new Date(t.due + "T12:00").getTime()))}</span>` : ""}<span class="ttkind">${t.category === "customs" ? ico("car") + " Customs/Storage" : t.vin && t.category !== "dealership" ? ico("car") + " Recon" : ico("user") + " Dealership"}</span>${imp}</div>
+    <div class="ttmain"><div class="tttags">${car && arbFlagged(cars.get(car.vin)) ? arbFlag(cars.get(car.vin), true) : ""}${t.due ? `<span class="due${!t.done && new Date(t.due + "T23:59:59").getTime() < Date.now() ? " late" : ""}">Due ${esc(fmtDl(new Date(t.due + "T12:00").getTime()))}</span>` : ""}<span class="ttkind">${t.category === "customs" ? ico("car") + " Customs/Storage" : t.vin && t.category !== "dealership" ? ico("car") + " Recon" : ico("user") + " Dealership"}</span>${imp}</div>
       <strong>${esc(cap(t.text))}</strong>${car ? `<button type="button" class="ttcar" data-vin="${esc(car.vin)}">${stockTag(car)}<b>${esc(cars.get(car.vin) ? carTitle(car) : (t.car || car.vin))}</b></button>` : ""}${t.note ? `<div class="sub">Note: “${esc(t.note)}”</div>` : ""}${(t.evidence || []).length ? `<div class="sub">Seen again ${plural(t.evidence.length, "time")}, last: “${esc(t.evidence[t.evidence.length - 1].text)}”</div>` : ""}
       <div class="sub">${t.from === "AI" ? "Flagged by AI from an update" : t.level ? (t.from ? `Added by ${esc(t.from)}` : "Added on the car page") : `Assigned by ${esc(t.from || "someone")}`} · ${esc(fmtRel(t.createdAt))}${t.done ? ` · done${t.doneBy && !isUid(t.doneBy) ? " by " + esc(t.doneBy) : ""} ${esc(fmtRel(t.doneAt))}` : ""} · <button type="button" class="linkbtn" data-delt="${esc(t.id)}">Delete</button></div></div>
     ${t.done ? `<button type="button" class="secondary small ttdel" data-delt="${esc(t.id)}" aria-label="Delete this done task">Delete</button>` : `<span class="forpill">${esc(t.assignee || "Anyone")}</span>`}</div>`;
