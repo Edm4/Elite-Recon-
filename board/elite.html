@@ -2237,7 +2237,9 @@ function arbExplainHtml(c){
   return `<details class="arbwhy"><summary>How this date was figured${flags.length ? ` <span class="arbflag">${plural(flags.length, "thing")} to check</span>` : ""}</summary><ul>${rows.join("")}</ul>${flags.map(f => `<p class="arbchk">⚠ ${esc(f)}</p>`).join("")}</details>`;
 }
 const arbWithReceived = c => c && c.arb ? {...c.arb, received: "received" in c.arb ? (c.arb.received || "") : (c.createdAt ? dayKey(c.createdAt) : "")} : null;
-const inTransit = c => !!(c && c.arb && "received" in c.arb && !c.arb.received && c.arb.source && c.arb.source !== "Trade-in / no ARB");
+const TRANSIT_LOC = /^In trans(it|port)/i;
+const inTransit = c => !!(c && c.arb && "received" in c.arb && !c.arb.received && c.arb.source && c.arb.source !== "Trade-in / no ARB"
+  && (c.stage === "transport" || c.stage === "intake") && (!c.location || TRANSIT_LOC.test(c.location)));
 const arbLeft = dl => { const l = Math.max(0, dl - Date.now()), d = Math.floor(l / 864e5), h = Math.floor(l % 864e5 / 36e5), m = Math.floor(l % 36e5 / 6e4); return l <= 0 ? "0h" : d ? `${d}d ${h}h ${m}m` : `${h}h ${m}m`; };
 setInterval(() => document.querySelectorAll("[data-arbdl]").forEach(el => { el.textContent = arbLeft(+el.dataset.arbdl); }), 30000);
 function arbInfo(c){
@@ -5762,8 +5764,24 @@ function guardDb(raw){
     if (/^tasks\/ai_/.test(path) && op === "set" && data && data.vin && arbLocked(data.vin)) return true;
     return false;
   };
+  const arrival = (path, op, data) => {
+    const vin = carOf(path), c = vin && cars.get(vin);
+    if (op !== "update" || !c || !data || !inTransit(c) || (data.arb && "received" in data.arb)) return null;
+    const after = {...c, ...("stage" in data ? {stage: data.stage} : {}), ...("location" in data ? {location: data.location} : {})};
+    if (inTransit(after)) return null;
+    return {received: dayKey(Date.now()), where: "location" in data && data.location ? data.location : stageOf(after.stage).l};
+  };
   const wrapDoc = (ref, path) => new Proxy(ref, {get(t, k){ const v = t[k]; if (typeof v !== "function") return v;
-    if (k === "update" || k === "set" || k === "delete") return (...a) => blocked(path, k, a[0]) ? Promise.reject(lockErr()) : v.apply(t, a);
+    if (k === "update" || k === "set" || k === "delete") return (...a) => {
+      if (blocked(path, k, a[0])) return Promise.reject(lockErr());
+      const arr = arrival(path, k, a[0]);
+      if (!arr) return v.apply(t, a);
+      const vin = carOf(path), c = cars.get(vin);
+      return v.call(t, {...a[0], arb: {...(a[0].arb || {}), received: arr.received}}).then(r => {
+        const x = arbCalc(arbWithReceived({...c, arb: {...c.arb, received: arr.received}}));
+        addLog(vin, {kind: "checkin", title: "Vehicle arrived", text: `Automatic: moved to ${arr.where}.${x ? ` ARB now closes ${fmtDl(x.dl)} (${x.why})` : ""}`}).catch(() => {});
+        return r; });
+    };
     return v.bind(t); }});
   const wrapColl = (ref, path) => new Proxy(ref, {get(t, k){ const v = t[k]; if (typeof v !== "function") return v;
     if (k === "add") return (...a) => path === "tasks" && a[0] && a[0].vin && arbLocked(a[0].vin) ? Promise.reject(lockErr()) : v.apply(t, a);
