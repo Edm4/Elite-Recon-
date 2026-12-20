@@ -439,6 +439,9 @@ html[data-theme=dark] .chg.y{color:#f5c518}
 .stk.big+.consign{font-size:13px;padding:5px 10px;margin-left:10px}
 .consignline{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin:6px 0 2px;cursor:pointer}
 .consignline input{width:18px;height:18px}
+.novinline{font-weight:600;color:var(--muted)}.novinline.on{color:var(--amber)}
+.vincam.off{opacity:.45;pointer-events:none}
+.novin{color:var(--amber);font-weight:750}
 /* locations edit */
 #locEditBtn{margin-left:12px;vertical-align:middle}
 .locedit{border-top:1px solid var(--line);padding:10px 0;display:grid;gap:8px}
@@ -1726,6 +1729,7 @@ html[data-theme=dark] .reports3{--c1:#338ced;--c2:#e76624;--c3:#00a888;--c4:#d28
        <path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2ZM20 2v4m-2-2h4" />
       </svg>Decode VIN</button>
     </div>
+    <label class="consignline novinline" id="noVinLine"><input type="checkbox" id="noVinInput"> No VIN yet, I'll add it later</label>
     <div class="callout" id="vinDecodeStatus" role="status"><b>VIN verification</b>
      <p id="vinDecodeMessage">AI-decoded fields will require confirmation. No decoder connected in this preview.</p>
     </div>
@@ -2322,6 +2326,9 @@ function armed(btn, label){
 
 /* VIN */
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/;
+/* Cars checked in without a VIN get a stand-in id. It has an O in it, so it can never be a real VIN. */
+const isTempVin = v => /^NOVIN[A-Z0-9]{12}$/.test(String(v || ""));
+const newTempVin = () => { const a = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789", r = crypto.getRandomValues(new Uint8Array(12)); return "NOVIN" + [...r].map(x => a[x % a.length]).join(""); };
 const cleanVin = v => String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/[IOQ]/g, m => ({I:"1", O:"0", Q:"0"}[m])).slice(0, 17);
 function checkDigitOk(vin){
   const map = {A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9};
@@ -2601,6 +2608,7 @@ function carRow(c){
   const n = openNeeds(c), tk = teamTasks.filter(t => !t.done && t.vin === c.vin), urg = tk.some(t => taskCls(t) === "p-red"), st = staleAlert(c);
   const flags = [
     progFlags(c),
+    isTempVin(c.vin) ? `<span class="flag warn strong">No VIN yet</span>` : "",
     c.monitors === "no" ? `<span class="flag bad strong">⚠ Monitors not set</span>` : "",
     n ? `<button type="button" class="flag bad flagbtn" data-tofix="${esc(c.vin)}" title="Show the repairs">${plural(n, "repair")} to fix</button>` : "",
     tk.length ? `<span class="flag ${urg ? "bad" : "warn"}">${plural(tk.length, urg ? "issue" : "concern")}</span>` : "",
@@ -2956,7 +2964,7 @@ function renderDetail(){
   else setText("currentLocation", isOff(c) ? `Off-site · ${c.offsite.place}` : (c.location || "Not set"));
   setText("keyLocation", c.keyLocation || "Not set");
   setText("stockNumber", c.stock || "Not set");
-  setText("vehicleVin", c.vin);
+  if (isTempVin(c.vin)) $("vehicleVin").innerHTML = `<span class="novin">No VIN yet</span> <span class="linkbtn">Add VIN</span>`; else setText("vehicleVin", c.vin);
   setText("vehicleMileage", c.mileage ? Number(c.mileage).toLocaleString() + " mi" : "Not set");
   if ($("vehicleValue")) { const v = carValue(c), d = reconDays(c);
     $("vehicleValue").innerHTML = `${v ? `${money(v)} <span class="sub">${VALUE_LBL[valueSrc(c)]}</span>` : `<span class="sub">Not estimated yet</span>`}${isRecon(c) && !DONE.includes(c.stage) ? `<div class="sub">${money(dailyCost(c))}/day</div>` : ""}<button type="button" class="linkbtn" id="editValue">Edit value</button>`; }
@@ -3761,6 +3769,23 @@ async function setArchived(vin, on){
     notifyUndo(on ? "Archived" : "Restored to recon", () => setArchived(vin, !on));
   } catch (e) { notify(writeErr(e)); }
 }
+/* Give a car that was checked in without a VIN its real VIN: move the car, its history and its tasks over */
+async function attachVin(old, nv){
+  const c = await freshCar(old); if (!c) throw new Error("Car not found");
+  const ex = await db.doc(`cars/${nv}`).get(); if (ex && ex.exists) throw new Error("That VIN is already on the board.");
+  const now = Date.now(), car = {...c, vin: nv, vinAddedAt: now, vinAddedBy: ME(), updatedAt: now, updatedBy: ME()};
+  await db.doc(`cars/${nv}`).set(car);
+  const ls = await db.collection(`cars/${old}/log`).get();
+  for (const d of ls.docs) {
+    const data = d.data(); let act = null;
+    try { const a = await db.doc(`activity/${old}_${d.id}`).get(); if (a && a.exists) act = a.data(); } catch {}
+    await writeLogPair(nv, d.id, data, {...(act || {...data, car: carTitle(c), stock: c.stock || ""}), vin: nv});
+    await db.doc(`cars/${old}/log/${d.id}`).delete(); try { await db.doc(`activity/${old}_${d.id}`).delete(); } catch {}
+  }
+  for (const t of teamTasks.filter(t => t.vin === old)) { try { await db.doc(`tasks/${t.id}`).update({vin: nv}); } catch {} }
+  await db.doc(`cars/${old}`).delete();
+  await addLog(nv, {kind: "facts", title: `VIN added: ${nv}`}, car);
+}
 async function deleteCar(vin){
   const c = cars.get(vin); if (!c) return;
   notify("Deleting…");
@@ -3847,8 +3872,10 @@ function openVehicleDialog(mode){
   setText("vehicleDialogTitle", editing ? "Edit vehicle facts" : "Add vehicle");
   setText("saveVehicle", editing ? "Save facts" : "Check in vehicle");
   Object.keys(F).forEach(id => $(id).value = editing ? (c[F[id]] ?? "") : "");
-  $("vinInput").value = editing ? c.vin : ""; $("vinInput").readOnly = editing;
-  $("decodeVin").hidden = editing; $("vinCam").hidden = editing; resetSheets(editing);
+  const tempEdit = editing && isTempVin(c.vin);
+  $("vinInput").value = editing && !tempEdit ? c.vin : ""; $("vinInput").readOnly = editing && !tempEdit;
+  $("decodeVin").hidden = editing && !tempEdit; $("vinCam").hidden = editing && !tempEdit; resetSheets(editing);
+  $("noVinInput").checked = false; $("noVinLine").hidden = editing; syncNoVin();
   stageOptions($("stageInput")); $("stageInput").value = editing ? c.stage : "intake";
   peopleOptions($("ownerInput"), editing ? c.assignedTo : "");
   $("monitorsInput").value = editing ? (c.monitors || "") : "";
@@ -3857,19 +3884,29 @@ function openVehicleDialog(mode){
   if ($("moreDetails")) $("moreDetails").open = editing;
   if ($("checkinConcerns")) { $("checkinConcerns").value = ""; $("checkinConcerns").closest(".field").hidden = editing; }
   $("addPhotoStep").hidden = editing;
-  setDecode(editing ? "VIN can't be changed. To fix a wrong VIN, delete the car and check it in again." : sample ? "Type all 17 characters and the specs fill in automatically. Check them before saving." : "Type the VIN and fill in the details.");
+  setDecode(tempEdit ? "This car has no VIN yet. Type it here (or use Photo) and save to add it." : editing ? "VIN can't be changed. To fix a wrong VIN, delete the car and check it in again." : sample ? "Type all 17 characters and the specs fill in automatically. Check them before saving." : "Type the VIN and fill in the details.");
   placeOptions();
   $("vehicleDialog").showModal();
   syncAddUI();
-  if (!editing) setTimeout(() => $("vinInput").focus(), 30);
+  if (!editing || (tempEdit && vinFocus)) setTimeout(() => $("vinInput").focus(), 30);
+  vinFocus = false;
+}
+let vinFocus = false;
+function syncNoVin(){
+  const on = $("noVinInput").checked, el = $("vinInput");
+  el.disabled = on; $("decodeVin").disabled = on; $("vinCam").classList.toggle("off", on);
+  el.placeholder = on ? "No VIN yet" : "Enter VIN";
+  $("noVinLine").classList.toggle("on", on);
+  if (on) { el.value = ""; setDecode("Saving without a VIN. Add it later: open the car and tap Add VIN."); }
+  else if (vdMode === "add" && !el.value) setDecode(sample ? "Type all 17 characters and the specs fill in automatically. Check them before saving." : "Type the VIN and fill in the details.");
 }
 function showAddPhotos(){ if (vdMode === "add" && assets) $("addPhotoStep").hidden = false; }
 function onVinInput(){
-  if (vdMode !== "add") return;
+  if (vdMode !== "add" && !(vdMode === "edit" && isTempVin(openVin))) return;
   const el = $("vinInput"), v = cleanVin(el.value); if (el.value !== v) el.value = v;
   if (v.length < 17) { setDecode(v.length ? `${v.length} of 17 characters` : "Type all 17 characters and the specs fill in automatically."); return; }
   if (!VIN_RE.test(v)) { setDecode("That VIN has invalid characters.", "err"); return; }
-  if (cars.has(v)) { setDecode("This car is already on the board. Saving will open its file."); return; }
+  if (cars.has(v)) { setDecode(vdMode === "edit" ? "That VIN is already on the board, on another car." : "This car is already on the board. Saving will open its file.", vdMode === "edit" ? "err" : ""); return; }
   if (v !== lastDecoded) decode(v);
 }
 async function decode(vin){
@@ -3888,7 +3925,7 @@ Use null for anything not reliably encoded in the VIN. Do not invent a trim or c
   if (seq !== decodeSeq) return;
   if (!r || (!r.make && !r.model)) { setDecode("Couldn't decode this VIN. Fill in the details by hand." + warn, "err"); return; }
   const map = {year:"yearInput", make:"makeInput", model:"modelInput", trim:"trimInput", body:"bodyInput", engine:"engineInput", drive:"drivetrainInput", trans:"transmissionInput", fuel:"fuelInput"};
-  for (const [k, id] of Object.entries(map)) if (r[k] != null && r[k] !== "" && !sheetSet.has(id)) $(id).value = str(r[k], 80);
+  for (const [k, id] of Object.entries(map)) if (r[k] != null && r[k] !== "" && !sheetSet.has(id) && !(vdMode === "edit" && $(id).value.trim())) $(id).value = str(r[k], 80);
   aiFilled = true;
   setDecode(`Decoded: ${[r.year, r.make, r.model].filter(Boolean).join(" ")}. ${r.confidence === "high" ? "Check the trim against the window sticker." : "Some fields are low confidence. Check the door sticker."}${warn} Add photos below if you have them.`);
 }
@@ -3899,6 +3936,9 @@ async function saveVehicle(){
   const btn = $("saveVehicle");
   if (vdMode === "edit") {
     const vin = openVin, c = cars.get(vin); if (!c) return;
+    const newVin = isTempVin(vin) ? cleanVin($("vinInput").value) : "";
+    if (newVin && !VIN_RE.test(newVin)) { setDecode("Enter all 17 characters of the VIN, or leave it blank to add it later.", "err"); $("vinInput").focus(); return; }
+    if (newVin && cars.has(newVin)) { setDecode("That VIN is already on the board, on another car.", "err"); $("vinInput").focus(); return; }
     const patch = {}, changed = [];
     for (const [id, k] of Object.entries(F)) {
       let v = $(id).value.trim(); if (k === "year" || k === "mileage") v = toNum(v); if (k === "stock") v = fmtStock(v);
@@ -3910,22 +3950,25 @@ async function saveVehicle(){
     if (owner !== (c.assignedTo || "")) patch.assignedTo = owner;
     if (mon !== (c.monitors || "")) patch.monitors = mon;
     if ($("consignInput").checked !== !!c.consignment) patch.consignment = $("consignInput").checked;
-    if (!Object.keys(patch).length) { $("vehicleDialog").close(); return; }
+    if (!Object.keys(patch).length && !newVin) { $("vehicleDialog").close(); return; }
     btn.disabled = true;
     try {
+      if (!Object.keys(patch).length) { notify("Adding VIN…"); await attachVin(vin, newVin); $("vehicleDialog").close(); openCar(newVin); notify("VIN added"); return; }
       await touch(vin, patch);
       if (changed.length) await addLog(vin, {kind: "facts", title: "Facts updated", text: changed.map(k => `${k}: ${patch[k] ?? "cleared"}`).join(", ")});
       if (patch.stage) await addLog(vin, {kind: "stage", title: `Stage: ${stageOf(c.stage).l} → ${stageOf(stage).l}`});
       if ("assignedTo" in patch) await addLog(vin, {kind: "assign", title: owner ? `Assigned to ${realName(owner)}` : "Unassigned"});
       if ("monitors" in patch) await addLog(vin, {kind: "smog", title: `Smog monitors: ${mon === "yes" ? "Set" : mon === "no" ? "Not set" : "Not checked"}`});
       if ("consignment" in patch) await addLog(vin, {kind: "facts", title: patch.consignment ? "Marked as consignment" : "No longer consignment"});
+      if (newVin) { notify("Adding VIN…"); await attachVin(vin, newVin); $("vehicleDialog").close(); openCar(newVin); notify("VIN added"); return; }
       $("vehicleDialog").close(); notify("Saved");
     } catch (e) { notify(writeErr(e)); } finally { btn.disabled = false; }
     return;
   }
   if (sheetBusy) { setDecode("Still reading the paperwork. One sec…"); return; }
-  const vin = cleanVin($("vinInput").value);
-  if (!VIN_RE.test(vin)) { setDecode("Enter all 17 characters of the VIN.", "err"); $("vinInput").focus(); return; }
+  const noVin = $("noVinInput").checked, vin = noVin ? newTempVin() : cleanVin($("vinInput").value);
+  if (!noVin && !VIN_RE.test(vin)) { setDecode("Enter all 17 characters of the VIN, or tick No VIN yet.", "err"); $("vinInput").focus(); return; }
+  if (noVin && !$("stockInput").value.trim() && !$("makeInput").value.trim() && !$("modelInput").value.trim()) { setDecode("No VIN: add a stock number or the make and model so the team can find this car.", "err"); $("stockInput").focus(); return; }
   { const src0 = $("addArbSrc").value; if (src0 && src0 !== "Trade-in / no ARB" && !$("addSaleDate").value) { setDecode("Set the purchase date (ARB day 1) before saving.", "err"); $("addSaleDate").focus(); return; } }
   if (cars.has(vin)) {
     if (puData) { btn.disabled = true; try { await applyPurchaseToExisting(vin, puData, puFiles.slice()); } catch (e) { notify(writeErr(e)); } finally { btn.disabled = false; } }
@@ -4754,13 +4797,14 @@ $("menu").onclick = () => $("sidebar").classList.toggle("open");
 $("closeMenu").onclick = () => $("sidebar").classList.remove("open");
 $("backToInventory").onclick = () => navigate(prevView || "dashboard");
 $("stockPlate").onclick = () => { if (!cars.get(openVin)) return; openVehicleDialog("edit"); setTimeout(() => { $("stockInput").focus(); $("stockInput").select(); }, 40); };
-$("vehicleVin").onclick = () => { const v = $("vehicleVin").textContent; navigator.clipboard?.writeText(v).then(() => notify("VIN copied"), () => {}); };
+$("vehicleVin").onclick = () => { if (isTempVin(openVin)) { vinFocus = true; openVehicleDialog("edit"); return; } const v = $("vehicleVin").textContent; navigator.clipboard?.writeText(v).then(() => notify("VIN copied"), () => {}); };
 $("vehicleVin").title = "Tap to copy VIN"; $("vehicleVin").style.cursor = "copy";
 $("catchMeUp").onclick = catchUp;
 $("stageSelect").addEventListener("change", e => setStage(e.target.value));
 $("nextStageBtn").onclick = () => { const c = cars.get(openVin); if (c && NEXT[c.stage]) setStage(NEXT[c.stage]); };
 $("monAllReady").onclick = () => { Object.values(MON).forEach(id => $(id).value = "Ready"); $("inputMonitorOverall").value = "yes"; };
 $("vinInput").addEventListener("input", onVinInput);
+$("noVinInput").addEventListener("change", syncNoVin);
 $("vinInput").addEventListener("paste", () => setTimeout(onVinInput, 0));
 $("decodeVin").onclick = () => { lastDecoded = ""; onVinInput(); };
 $("addPhotoInput").addEventListener("change", async e => { const files = [...e.target.files]; e.target.value = ""; for (const f of await expandFiles(files, 20)) addPhotos.push({file: f, url: URL.createObjectURL(f)}); renderAddThumbs(); });
@@ -5304,6 +5348,7 @@ $("vinCamInput").addEventListener("change", async e => {
     if (seq !== vinCamSeq) return;
     const vin = cleanVin(r && r.vin);
     if (vin.length !== 17) { setDecode("Couldn't read all 17 characters. Get closer, avoid glare, and try again, or type it.", "err"); return; }
+    if ($("noVinInput").checked) { $("noVinInput").checked = false; syncNoVin(); }
     $("vinInput").value = vin; lastDecoded = ""; onVinInput();
     if (!checkDigitOk(vin)) setDecode(`Read ${vin}, but the check digit doesn't match. Compare it with the car before saving.`, "err");
   } catch (err) {
@@ -5421,6 +5466,7 @@ function fillIf(id, v, who){ if (v == null || v === "") return false; const el =
 function formCar(){ return {vin: cleanVin($("vinInput").value), year: $("yearInput").value, make: $("makeInput").value, model: $("modelInput").value, trim: $("trimInput").value, mileage: toNum($("mileageInput").value), stock: $("stockInput").value}; }
 function setVinFromSheet(v, who){
   v = cleanVin(v); if (v.length !== 17 || $("vinInput").value.trim()) return false;
+  if ($("noVinInput").checked) { $("noVinInput").checked = false; syncNoVin(); }
   $("vinInput").value = v; if (who) filled[who].set("vinInput", v); lastDecoded = ""; onVinInput(); return true;
 }
 function renderSheetFound(){
